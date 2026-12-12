@@ -9,19 +9,46 @@ function resize(source, width, height = Math.round((source.height * width) / sou
   return canvas;
 }
 
-function socialCard(background, title) {
+function socialCard(background, title, print) {
   const canvas = document.createElement("canvas");
   canvas.width = 1200;
   canvas.height = 630;
   const ctx = canvas.getContext("2d");
-  ctx.drawImage(background, 0, -10, 1200, 650);
+  if (print) {
+    ctx.fillStyle = "#151514";
+    ctx.fillRect(0, 0, 1200, 630);
+    const artwork = document.createElement("canvas");
+    poster(artwork, print);
+    ctx.drawImage(artwork, 652, 0, 548, 630);
+    ctx.save();
+    ctx.globalCompositeOperation = "overlay";
+    ctx.globalAlpha = 0.34;
+    ctx.fillStyle = ctx.createPattern(paperGrain(), "repeat");
+    ctx.fillRect(652, 0, 548, 630);
+    ctx.restore();
+  } else {
+    ctx.drawImage(background, 0, -10, 1200, 650);
+  }
+  ctx.save();
+  ctx.fillStyle = "#c7896b";
+  ctx.translate(74, 64);
+  ctx.scale(1.65, 1.65);
+  ctx.fill(new Path2D("M7 1H14L7 24H16L14 30H0ZM23 1H29L34 17L38 1H44L37 30H31L26 14L22 30H16Z"));
+  ctx.restore();
   ctx.fillStyle = "#eceae4";
   const lines = title.split("|");
   ctx.font = "96px Georgia, serif";
-  lines.forEach((text, i) => ctx.fillText(text, 70, 260 + i * 94, 605));
-  ctx.font = "32px system-ui, sans-serif";
+  ctx.letterSpacing = "-4px";
+  const firstLine = lines.length === 1 ? 320 : 280;
+  lines.forEach((text, i) => ctx.fillText(text, 70, firstLine + i * 94, print ? 524 : 605));
+  ctx.font = "34px system-ui, sans-serif";
+  ctx.letterSpacing = "-1px";
   ctx.fillStyle = "#dfa586";
-  ctx.fillText(title === "Lars|Nieuwenhuis" ? "Full-stack developer" : "Lars Nieuwenhuis", 74, 417);
+  ctx.fillText(
+    title === "Lars|Nieuwenhuis" ? "Full-stack developer" : "Lars Nieuwenhuis",
+    74,
+    lines.length === 1 ? 395 : 449,
+  );
   return canvas;
 }
 
@@ -70,12 +97,14 @@ for (const name of ["motor", "macro"]) {
 pizza(surface);
 save(surface, "pizza.webp", 0.83);
 polder(surface, "dusk", true);
-for (const [slug, title] of Object.entries({
-  portfolio: "Lars|Nieuwenhuis",
-  "macro-tracker": "Macro|Tracker",
-  "motortheorie-a": "MotorTheorie|A",
-  "echoes-of-aether": "Echoes of|Aether",
-  "t3-code": "T3|Code",
-  "rust-portfolio": "Rust|Portfolio",
-}))
-  save(socialCard(surface, title), "share-" + slug + ".jpg", 0.82);
+for (const [slug, title, print] of [
+  ["portfolio", "Lars|Nieuwenhuis"],
+  ["macro-tracker", "Macro|Tracker", "macro"],
+  ["motortheorie-a", "Motor|Theorie A", "motor"],
+  ["echoes-of-aether", "Echoes of|Aether", "aether"],
+  ["rust-portfolio", "Rust|Portfolio"],
+]) {
+  save(socialCard(surface, title, print), "share-" + slug + ".jpg", 0.82);
+}
+polder(surface, "night", true);
+save(socialCard(surface, "T3 Code"), "share-t3-code.jpg", 0.82);

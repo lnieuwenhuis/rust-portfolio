@@ -102,10 +102,17 @@ function setupGallery(section) {
         });
     }
     section.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && active) choose(active);
+        if (event.key !== "Escape" || !active) return;
+        const panel = document.getElementById(active.getAttribute("aria-controls"));
+        if (panel.contains(event.target) || active.contains(event.target)) choose(active);
     });
-    const first = toggles.find((t) => t.dataset.toggle === "macro-tracker") || toggles[0];
+    const linked = () => toggles.find((toggle) => "#" + toggle.id === location.hash);
+    const first = linked() || toggles.find((t) => t.dataset.toggle === "macro-tracker") || toggles[0];
     if (first) choose(first, false);
+    window.addEventListener("hashchange", () => {
+        const target = linked();
+        if (target && active !== target) choose(target, false);
+    });
 }
 
 // Decode the next illustration before fading it in. Keep only the latest request.

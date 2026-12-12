@@ -11,21 +11,21 @@
 
 {% block content %}
 <article class="story">
-    <a class="back inline" href="/#projects">{% call ui::icon("arrow") %} Selected work</a>
+    <a class="back inline" href="/#{% if project.slug == "rust-portfolio" %}projects{% else %}{{ project.slug }}{% endif %}">{% call ui::icon("arrow") %} Selected work</a>
     <div class="opening">
         <div class="lead">
             <span class="identity inline">{% call ui::icon(project.slug) %}{{ project.summary }}</span>
             <h1>{{ project.name }}</h1>
             <p>{{ project.introduction }}</p>
             <p class="stack">{{ project.stack }}</p>
-            {% if project.live.is_some() || project.source.is_some() %}
+            {% if !project.links.is_empty() %}
             <div class="links">
-                {% if let Some(live) = project.live %}
-                <a class="inline pill" href="{{ live }}">Live project {% call ui::icon("out") %}</a>
-                {% endif %}
-                {% if let Some(source) = project.source %}
-                <a class="inline" href="{{ source }}">Source code {% call ui::icon("out") %}</a>
-                {% endif %}
+                {% for (label, url) in project.links %}
+                <a class="inline{% if loop.first %} pill{% endif %}" href="{{ url }}">
+                    {{ label }}
+                    {% if url.starts_with("https://") %}{% call ui::icon("out") %}{% else %}{% call ui::icon("arrow") %}{% endif %}
+                </a>
+                {% endfor %}
             </div>
             {% endif %}
         </div>
@@ -34,7 +34,7 @@
             <img src="/static/art/{{ art }}.webp" width="800" height="920" alt="">
         </div>
         {% else if project.slug == "t3-code" %}
-        {% call work::demo(project) %}
+        {% call work::demo(project, true) %}
         {% else %}
         <div class="landscape" aria-hidden="true">
             <img src="/static/art/lowlands-dusk.webp" width="1920" height="1040" alt="">
@@ -49,7 +49,7 @@
             <p>{{ paragraph }}</p>
             {% endfor %}
         </div>
-        {% if project.cover.is_some() %}{% call work::demo(project) %}{% endif %}
+        {% if project.cover.is_some() %}{% call work::demo(project, true) %}{% endif %}
     </div>
     <a class="next" href="/projects/{{ next.slug }}">
         <span>Next project</span>

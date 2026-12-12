@@ -6,8 +6,7 @@ pub struct Project {
     pub introduction: &'static str,
     pub story: &'static [&'static str],
     pub stack: &'static str,
-    pub live: Option<&'static str>,
-    pub source: Option<&'static str>,
+    pub links: &'static [(&'static str, &'static str)],
     pub cover: Option<&'static str>,
 }
 
@@ -23,8 +22,7 @@ pub const PROJECTS: &[Project] = &[
             "I removed the identifiers from the questions and rewrote the answers around the meaning of each sign. After a practice exam I can review what I missed and come back to it later.",
         ],
         stack: "TypeScript, React, Go",
-        live: None,
-        source: None,
+        links: &[],
         cover: Some("motor"),
     },
     Project {
@@ -39,8 +37,13 @@ pub const PROJECTS: &[Project] = &[
             "I can also scan a barcode, reuse a whole day’s meals or start from a photo. The photo estimate stays editable until I decide what to log.",
         ],
         stack: "React, TypeScript, PostgreSQL",
-        live: Some("https://macro.safasfly.dev/"),
-        source: Some("https://github.com/lnieuwenhuis/macro-tracker"),
+        links: &[
+            ("Live project", "https://macro.safasfly.dev/"),
+            (
+                "Source code",
+                "https://github.com/lnieuwenhuis/macro-tracker",
+            ),
+        ],
         cover: Some("macro"),
     },
     Project {
@@ -54,8 +57,7 @@ pub const PROJECTS: &[Project] = &[
             "The game is still in development. The illustration here uses the same skyline at three times of day. I’ve kept the silhouette fixed so you can see what the sky and a handful of lit windows do to the scene.",
         ],
         stack: "Unreal Engine, C++",
-        live: None,
-        source: None,
+        links: &[],
         cover: Some("aether"),
     },
     Project {
@@ -63,14 +65,23 @@ pub const PROJECTS: &[Project] = &[
         name: "T3 Code",
         summary: "My fork and open-source contributions",
         headline: "Following a task across tools",
-        introduction: "I use my fork on Windows and macOS. I brought agents launched from other command-line tools into the same sidebar so I can see what’s running where.",
+        introduction: "I use my fork of T3 Code on Windows and macOS. I brought tasks started in other coding tools into the same sidebar so I can follow the work in one place.",
         story: &[
             "A task can start in one coding tool and hand some of its work to another. If the second tool opens a separate session, I have to search through terminals to piece the work back together.",
-            "One of my changes makes those OpenCode sessions visible under the task that launched them. The example here shows how I can follow the smaller jobs or fold them away when I only need the main thread.",
+            "In my fork, OpenCode sessions appear under the task that started them. I can expand the parent to see the smaller jobs, then fold them away when I’m done.",
+            "I also contribute upstream. On mobile, mentioning a thread started by an agent could crash the app. I traced it to how the phone built the mention’s identifier and moved the web app’s working logic into shared code.",
         ],
         stack: "Developer tools, Windows and macOS",
-        live: None,
-        source: None,
+        links: &[
+            (
+                "Mobile fix",
+                "https://github.com/pingdotgg/t3code/pull/15841",
+            ),
+            (
+                "My merged changes",
+                "https://github.com/pingdotgg/t3code/pulls?q=is%3Apr+is%3Amerged+author%3Alnieuwenhuis",
+            ),
+        ],
         cover: None,
     },
     Project {
@@ -84,8 +95,13 @@ pub const PROJECTS: &[Project] = &[
             "The Rust server renders the pages when it starts. The browser gets ordinary HTML, and the interactive examples run locally. The landscape and project posters are drawn from code and exported before deployment.",
         ],
         stack: "Rust, Axum, Askama, Railway",
-        live: Some("/"),
-        source: Some("https://github.com/lnieuwenhuis/rust-portfolio"),
+        links: &[
+            ("Homepage", "/"),
+            (
+                "Source code",
+                "https://github.com/lnieuwenhuis/rust-portfolio",
+            ),
+        ],
         cover: None,
     },
 ];

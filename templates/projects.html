@@ -9,11 +9,11 @@
         <p class="stack">{{ project.stack }}</p>
         <a class="read inline" href="/projects/{{ project.slug }}">Read the story {% call ui::icon("arrow") %}</a>
     </div>
-    {% call demo(project) %}
+    {% call demo(project, false) %}
 </section>
 {% endmacro %}
 
-{% macro demo(project) %}
+{% macro demo(project, detail) %}
 {% if project.slug == "macro-tracker" %}
 <div class="sample pizza" role="group" aria-label="Recipe portion calculator" data-kcal="1440">
     <div class="pie">
@@ -59,12 +59,12 @@
 {% else if project.slug == "echoes-of-aether" %}
 <div class="sample valley">
     <div class="art grain">
-        <img src="/static/art/aether.webp" width="800" height="920" loading="lazy" alt="An illustrated castle in the valley at dusk">
+        <img src="/static/art/aether{% if detail %}-night{% endif %}.webp" width="800" height="920" loading="lazy" alt="An illustrated castle in the valley at {% if detail %}night{% else %}dusk{% endif %}">
     </div>
     <div class="times" role="group" aria-label="Time of day" hidden>
         <button data-time="dawn" aria-pressed="false">Dawn</button>
-        <button data-time="dusk" aria-pressed="true">Dusk</button>
-        <button data-time="night" aria-pressed="false">Night</button>
+        <button data-time="dusk" aria-pressed="{% if detail %}false{% else %}true{% endif %}">Dusk</button>
+        <button data-time="night" aria-pressed="{{ detail }}">Night</button>
     </div>
 </div>
 {% else if project.slug == "t3-code" %}

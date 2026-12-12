@@ -276,8 +276,13 @@ nav a::before,
     min-height: 44px;
     padding: 0 0.9em;
     border-radius: 3em;
-    background: #15151499;
+    background: #151514ab;
+    border: 1px solid #736055aa;
     backdrop-filter: blur(8px);
+}
+.sky:hover {
+    border-color: var(--accent);
+    background: #261e18;
 }
 .sky:hover .icon {
     transform: rotate(-16deg);
@@ -361,6 +366,7 @@ nav a::before,
     min-width: 0;
     border-radius: 0.8cqw;
     text-align: left;
+    scroll-margin-top: 1.5rem;
 }
 .print {
     display: block;
@@ -420,7 +426,7 @@ nav a::before,
 .posters.list {
     display: block;
 }
-.posters.list a {
+.posters.list .project {
     display: grid;
     grid-template-columns: 9cqw 1fr;
     width: 100%;
@@ -466,6 +472,16 @@ nav a::before,
     scroll-margin: 24px;
     outline: none;
 }
+.posters:not(.list) .feature {
+    grid-column: 1/-1;
+    order: 1;
+    margin-top: 1.25cqw;
+}
+.list .feature {
+    margin: 0 0 3.6cqw;
+    padding-top: 1.5cqw;
+    border: 0;
+}
 .feature::before {
     content: "";
     position: absolute;
@@ -485,7 +501,7 @@ nav a::before,
     --pointer: 84.1%;
 }
 .extra + .feature::before,
-.list ~ .feature::before {
+.list .feature::before {
     display: none;
 }
 .extra + .feature {
@@ -674,7 +690,7 @@ p.stack {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 19%;
+    object-position: center 26%;
 }
 .times {
     position: absolute;
@@ -757,6 +773,14 @@ p.stack {
     border-radius: 1.4cqw;
     aspect-ratio: 1.12;
 }
+.opening .landscape::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid #78645166;
+}
 .opening .landscape img:first-child {
     width: 166%;
     max-width: none;
@@ -793,7 +817,15 @@ p.stack {
 }
 .prose:only-child {
     grid-column: 1/-1;
-    max-width: 62ch;
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    column-gap: 4cqw;
+}
+.prose:only-child p {
+    grid-column: 2;
+}
+.prose:only-child h2 + p {
+    margin-top: 0;
 }
 .prose h2 {
     font-size: clamp(1.7rem, 3.8cqw, 3.5rem);
@@ -939,16 +971,16 @@ dialog .address {
         aspect-ratio: 1.75;
     }
     .opening .landscape {
-        aspect-ratio: 1.84;
+        aspect-ratio: 1.3;
     }
     .opening .landscape img:first-child {
-        width: 100%;
+        width: 142%;
         height: 100%;
         right: 0;
     }
     .opening .sails {
-        width: 22.2933%;
-        left: 77.496%;
+        width: 31.657%;
+        left: 68.044%;
         top: 50.903%;
     }
     .chapter .valley {
@@ -956,6 +988,9 @@ dialog .address {
     }
     .prose {
         max-width: 57ch;
+    }
+    .prose:only-child {
+        display: block;
     }
     .story .sample {
         padding: 5cqw;
@@ -1000,6 +1035,9 @@ dialog .address {
         min-height: 48cqw;
         border-radius: 3cqw;
         font-size: clamp(0.8rem, 3.18cqw, 1rem);
+    }
+    .valley {
+        min-height: 59cqw;
     }
     .pizza,
     .quiz,
@@ -1060,7 +1098,7 @@ dialog .address {
         display: inline-flex;
     }
     .sky {
-        bottom: 7.8cqw;
+        bottom: 3.6cqw;
         font-size: 0.8rem;
     }
     .choose {
@@ -1102,7 +1140,7 @@ dialog .address {
         font-size: clamp(0.75rem, 3.36cqw, 1rem);
         line-height: 1.36;
     }
-    .posters.list a {
+    .posters.list .project {
         padding: 3cqw 0;
         grid-template-columns: 17cqw 1fr;
     }
@@ -1111,6 +1149,13 @@ dialog .address {
     }
     .feature::before {
         display: none;
+    }
+    .posters:not(.list) #case-motortheorie-a {
+        order: 0;
+        margin: 0 0 2cqw;
+    }
+    .list .feature {
+        margin-bottom: 6cqw;
     }
     .extra {
         margin-top: 6.5cqw;
@@ -1137,8 +1182,8 @@ dialog .address {
         flex-wrap: wrap;
         row-gap: 3.5cqw;
     }
-    .built {
-        order: 1;
+    footer .address {
+        width: 100%;
     }
     .story {
         padding-top: 24cqw;
@@ -1216,9 +1261,6 @@ dialog .address {
     }
     footer {
         font-size: 0.78rem;
-    }
-    .top {
-        order: 2;
     }
     dialog {
         padding: 1.1rem;

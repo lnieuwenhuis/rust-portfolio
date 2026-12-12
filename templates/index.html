@@ -28,21 +28,20 @@
     <div class="posters">
         {% for project in projects %}
         {% if let Some(art) = project.cover %}
-        <a class="project" href="/projects/{{ project.slug }}" data-toggle="{{ project.slug }}">
+        <a class="project" id="{{ project.slug }}" href="/projects/{{ project.slug }}" data-toggle="{{ project.slug }}">
             <span class="print grain">
                 <img src="/static/art/{{ art }}.webp" width="800" height="920" alt="" decoding="async">
             </span>
             <span class="label">{{ project.name }}{% call ui::icon("plus") %}</span>
             <span class="summary">{{ project.summary }}</span>
         </a>
+        {% call work::feature(project) %}
         {% endif %}
         {% endfor %}
     </div>
     {% for project in projects %}
-    {% if project.cover.is_some() %}
-    {% call work::feature(project) %}
-    {% else if project.slug == "t3-code" %}
-    <a class="project extra" href="/projects/{{ project.slug }}" data-toggle="{{ project.slug }}">
+    {% if project.slug == "t3-code" %}
+    <a class="project extra" id="{{ project.slug }}" href="/projects/{{ project.slug }}" data-toggle="{{ project.slug }}">
         <span class="inline">{% call ui::icon(project.slug) %}{{ project.name }}</span>
         <span class="summary">{{ project.summary }}</span>
         {% call ui::icon("plus") %}

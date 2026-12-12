@@ -10,6 +10,12 @@ Use the Rust toolchain pinned in `rust-toolchain.toml`. From the repository root
 
 Edit the ordered project entries in `src/projects.rs`. Each slug supplies its own page at `/projects/{slug}` and an entry in `/sitemap.xml`. Keep published slugs stable. Only add links and details cleared for publication. The contact address lives in `src/config.rs`.
 
+## Artwork
+
+Open `art/index.html` locally in a browser with WebP export support. The seeded drawings in `art/` generate the landscapes, prints, pizza, shared grain texture and social previews. Download the affected files into `static/art/` under their original names. The main mill’s sails are a separate SVG so they can turn without redrawing the landscape. Social previews bake the sails and grain into each JPEG. Their typography uses the local Georgia face.
+
+The site serves the exported files directly. The drawing tools are never served, and a normal build needs no Node installation, browser or image processing service.
+
 ## Verify
 
 ```sh

@@ -11,11 +11,16 @@ use axum::{
     routing::get,
 };
 use tower_http::{
-    compression::CompressionLayer, services::ServeDir, set_header::SetResponseHeaderLayer,
+    compression::CompressionLayer,
+    services::ServeDir,
+    set_header::{SetResponseHeader, SetResponseHeaderLayer},
 };
 
 use config::{CONTACT_EMAIL, Config};
 use projects::{PROJECTS, Project};
+
+const STYLE_VERSION: &str = env!("STYLE_VERSION");
+const SCRIPT_VERSION: &str = env!("SCRIPT_VERSION");
 
 #[derive(Template)]
 #[template(path = "index.html")]
@@ -85,6 +90,15 @@ pub fn app(config: &Config) -> Result<Router> {
     let assets = ServeDir::new("static")
         .with_buf_chunk_size(16 * 1024)
         .append_index_html_on_directories(false);
+    let assets = SetResponseHeader::if_not_present(
+        assets,
+        header::CACHE_CONTROL,
+        |response: &axum::http::Response<_>| {
+            let status = response.status();
+            (status.is_success() || status == StatusCode::NOT_MODIFIED)
+                .then(|| HeaderValue::from_static("public, max-age=3600"))
+        },
+    );
     let health = (
         [(header::CONTENT_TYPE, "application/json")],
         r#"{"status":"ok"}"#,

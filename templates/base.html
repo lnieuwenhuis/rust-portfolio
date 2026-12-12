@@ -17,8 +17,8 @@
     <meta property="og:image:alt" content="{% block card_description %}Lars Nieuwenhuis, full-stack developer, beside a Dutch windmill at sunset{% endblock %}">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="/static/favicon.svg?v=lowlands">
-    <link rel="stylesheet" href="/static/css/app.css?v=lowlands">
-    <script defer src="/static/js/lowlands.js"></script>
+    <link rel="stylesheet" href="/static/css/app.css?v={{ crate::STYLE_VERSION }}">
+    <script defer src="/static/js/lowlands.js?v={{ crate::SCRIPT_VERSION }}"></script>
 </head>
 <body id="top">
 <div class="site">

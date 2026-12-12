@@ -16,6 +16,8 @@ Open `art/index.html` locally in a browser with WebP export support. The seeded 
 
 The site serves the exported files directly. The drawing tools are never served, and a normal build needs no Node installation, browser or image processing service.
 
+Browsers can reuse static files for an hour. Cargo fingerprints the stylesheet and script during the build so new versions take effect with the HTML. Use a new filename if an illustration must change immediately.
+
 ## Verify
 
 ```sh

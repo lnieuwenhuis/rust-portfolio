@@ -28,11 +28,16 @@ function setupDialogs() {
                 dialog.close();
         });
     }
-    function openBioLink() {
-        if (["#about", "#stack"].includes(location.hash) && !about.open) about.showModal();
+    const bioLinked = () => ["#about", "#stack"].includes(location.hash);
+    function syncBio() {
+        if (bioLinked() && !about.open) about.showModal();
+        if (!bioLinked() && about.open) about.close();
     }
-    window.addEventListener("hashchange", openBioLink);
-    openBioLink();
+    about.addEventListener("close", () => {
+        if (bioLinked()) history.replaceState(history.state, "", location.pathname + location.search);
+    });
+    window.addEventListener("hashchange", syncBio);
+    syncBio();
 }
 
 function setupCopy(button) {
@@ -96,10 +101,15 @@ function setupGallery(section) {
             document.getElementById(active.getAttribute("aria-controls")).hidden = true;
         }
         active = close ? null : toggle;
-        if (userInitiated) history.replaceState({ ...history.state, project: active?.id ?? null }, "");
+        if (userInitiated) {
+            const fragment = active ? "#" + active.id : "#projects";
+            history.replaceState({ ...history.state, collapsed: !active }, "", fragment);
+        }
         if (!active) {
-            toggle.focus({ preventScroll: true });
-            toggle.scrollIntoView({ block: "nearest" });
+            if (userInitiated) {
+                toggle.focus({ preventScroll: true });
+                toggle.scrollIntoView({ block: "nearest" });
+            }
             return;
         }
         const panel = document.getElementById(active.getAttribute("aria-controls"));
@@ -128,14 +138,12 @@ function setupGallery(section) {
     const linked = () => toggles.find((toggle) => "#" + toggle.id === location.hash);
     const initial = section.querySelector(".feature:not([hidden])");
     const first =
-        toggles.find((t) => t.id === history.state?.project) ||
-        linked() ||
-        toggles.find((t) => t.getAttribute("aria-controls") === initial?.id) ||
-        toggles[0];
+        linked() || toggles.find((t) => t.getAttribute("aria-controls") === initial?.id) || toggles[0];
     if (initial) initial.hidden = true;
-    if (first && history.state?.project !== null) choose(first, false);
+    if (first && !history.state?.collapsed) choose(first, false);
     window.addEventListener("hashchange", () => {
         const target = linked();
+        if (history.state?.collapsed && active) choose(active, false);
         if (target && active !== target) choose(target, false);
     });
 }

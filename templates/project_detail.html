@@ -1,29 +1,59 @@
 {% extends "base.html" %}
+{% import "ui.html" as ui %}
+{% import "projects.html" as work %}
 
 {% block title %}{{ project.name }} | Lars Nieuwenhuis{% endblock %}
 {% block description %}{{ project.introduction }}{% endblock %}
 {% block canonical %}<link rel="canonical" href="{{ origin }}/projects/{{ project.slug }}">{% endblock %}
 {% block social_title %}{{ project.name }} | Lars Nieuwenhuis{% endblock %}
 {% block social_summary %}{{ project.introduction }}{% endblock %}
+{% block card %}{{ project.slug }}{% endblock %}
 
 {% block content %}
-<article class="project-detail section-pad">
-    <a href="/#projects">Back to projects</a>
-    <h1>{{ project.name }}</h1>
-    <p class="hero-line">{{ project.introduction }}</p>
-    <div class="case-study">
-        <h2>{{ project.headline }}</h2>
-        {% for paragraph in project.story %}
-        <p>{{ paragraph }}</p>
-        {% endfor %}
-        <p>{{ project.stack }}</p>
-        {% if let Some(live) = project.live %}
-        <a href="{{ live }}">Live project</a>
-        {% endif %}
-        {% if let Some(source) = project.source %}
-        <a href="{{ source }}">Source code</a>
+<article class="story">
+    <a class="back inline" href="/#projects">{% call ui::icon("arrow") %} Selected work</a>
+    <div class="opening">
+        <div class="lead">
+            <span class="identity inline">{% call ui::icon(project.slug) %}{{ project.summary }}</span>
+            <h1>{{ project.name }}</h1>
+            <p>{{ project.introduction }}</p>
+            <p class="stack">{{ project.stack }}</p>
+            {% if project.live.is_some() || project.source.is_some() %}
+            <div class="links">
+                {% if let Some(live) = project.live %}
+                <a class="inline pill" href="{{ live }}">Live project {% call ui::icon("out") %}</a>
+                {% endif %}
+                {% if let Some(source) = project.source %}
+                <a class="inline" href="{{ source }}">Source code {% call ui::icon("out") %}</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {% if let Some(art) = project.cover %}
+        <div class="print grain">
+            <img src="/static/art/{{ art }}.webp" width="800" height="920" alt="">
+        </div>
+        {% else if project.slug == "t3-code" %}
+        {% call work::demo(project) %}
+        {% else %}
+        <div class="landscape" aria-hidden="true">
+            <img src="/static/art/lowlands-dusk.webp" width="1920" height="1040" alt="">
+            <img class="sails" src="/static/art/sails.svg" width="256" height="256" alt="">
+        </div>
         {% endif %}
     </div>
-    <a href="/projects/{{ next.slug }}">Next project · {{ next.name }}</a>
+    <div class="chapter">
+        <div class="prose">
+            <h2>{{ project.headline }}</h2>
+            {% for paragraph in project.story %}
+            <p>{{ paragraph }}</p>
+            {% endfor %}
+        </div>
+        {% if project.cover.is_some() %}{% call work::demo(project) %}{% endif %}
+    </div>
+    <a class="next" href="/projects/{{ next.slug }}">
+        <span>Next project</span>
+        <span class="inline">{{ next.name }} {% call ui::icon("arrow") %}</span>
+    </a>
 </article>
 {% endblock %}

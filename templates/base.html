@@ -1,3 +1,4 @@
+{% import "ui.html" as ui %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -10,26 +11,56 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="{% block social_title %}Lars Nieuwenhuis | Full-stack developer{% endblock %}">
     <meta property="og:description" content="{% block social_summary %}Web apps, developer tools and a game in progress, from the Netherlands.{% endblock %}">
-    <meta property="og:image" content="{{ origin }}/static/og-card.svg">
-    <link rel="icon" href="/static/favicon.svg">
+    <meta property="og:image" content="{{ origin }}/static/art/share-{% block card %}portfolio{% endblock %}.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/static/favicon.svg?v=lowlands">
     <link rel="stylesheet" href="/static/css/app.css?v=lowlands">
+    <script defer src="/static/js/lowlands.js"></script>
 </head>
 <body id="top">
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
-        <a class="brand-mark" href="/" aria-label="Lars Nieuwenhuis home">LN</a>
-        <nav class="site-nav" aria-label="Primary">
+<div class="site">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="masthead">
+        <a class="brand inline" href="/" aria-label="Lars Nieuwenhuis home">
+            <svg viewBox="0 0 44 31" fill="currentColor" aria-hidden="true">
+                <path d="M7 1H14L7 24H16L14 30H0ZM23 1H29L34 17L38 1H44L37 30H31L26 14L22 30H16Z"/>
+            </svg>
+            <span>safasfly.dev</span>
+        </a>
+        <nav aria-label="Primary">
             <a href="/#projects">Work</a>
-            <a href="/#about">About</a>
-            <a href="mailto:{{ email }}">Get in touch</a>
+            <a href="#about" data-open="bio">About</a>
+            <a class="pill inline" href="#contact" data-open="email">Get in touch {% call ui::icon("out") %}</a>
         </nav>
     </header>
+
     <main id="main">
         {% block content %}{% endblock %}
     </main>
-    <footer class="site-footer" id="contact">
-        <a href="mailto:{{ email }}">{{ email }}</a>
-        <a href="#top">Back to top</a>
+
+    <section id="about" class="about" aria-labelledby="about-title">
+        <h2 id="about-title">Lars Nieuwenhuis</h2>
+        <p>I build web apps and developer tools in the Netherlands. Most of my projects start with something I find myself doing over and over.</p>
+        <p>During my internship I worked on e-commerce tickets and sped up the staging pipeline by caching dependencies and running checks in parallel. At home I switch between Rust, TypeScript and a fantasy RPG in Unreal Engine.</p>
+        <p id="stack">React, TypeScript, Laravel, Rust and PostgreSQL</p>
+        {% call ui::email(email) %}
+    </section>
+    <dialog id="bio" aria-labelledby="about-title">
+        <button class="dismiss" aria-label="Close about me" autofocus>{% call ui::icon("close") %}</button>
+    </dialog>
+    <dialog id="email" aria-labelledby="contact-title">
+        <button class="dismiss" aria-label="Close contact" autofocus>{% call ui::icon("close") %}</button>
+        <h2 id="contact-title">Get in touch</h2>
+        <p>If you’d like to work together or ask about a project, email me.</p>
+        {% call ui::email(email) %}
+    </dialog>
+    <footer id="contact">
+        {% call ui::email(email) %}
+        <a class="built" href="/projects/rust-portfolio">Built in Rust</a>
+        <a class="inline top" href="#top">Back to top {% call ui::icon("down") %}</a>
     </footer>
+</div>
 </body>
 </html>

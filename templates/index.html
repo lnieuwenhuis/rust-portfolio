@@ -1,27 +1,54 @@
 {% extends "base.html" %}
+{% import "ui.html" as ui %}
+{% import "projects.html" as work %}
 
 {% block content %}
-<section class="hero section-pad">
-    <div class="hero-copy">
-        <h1>Lars Nieuwenhuis</h1>
-        <p class="hero-line">Full-stack developer in the Netherlands. I build web apps and developer tools.</p>
-        <a href="#projects">Explore my work</a>
+<section class="hero" aria-labelledby="name">
+    <div class="landscape" aria-hidden="true">
+        <img class="setting" src="/static/art/lowlands-dusk.webp" width="1920" height="1040" fetchpriority="high"
+             srcset="/static/art/lowlands-dusk-small.webp 960w, /static/art/lowlands-dusk.webp 1920w"
+             sizes="(max-width: 570px) 166vw, (max-width: 1440px) 100vw, 1440px" alt="">
+        <img class="sails" src="/static/art/sails.svg" width="256" height="256" alt="">
     </div>
+    <h1 id="name">Lars<br>Nieuwenhuis</h1>
+    <p>Full-stack developer in the Netherlands.<br>I build web apps and developer tools.</p>
+    <a class="explore inline" href="#projects">Explore my work {% call ui::icon("down") %}</a>
+    <button class="sky inline" aria-label="Change the sky from dusk to night" hidden>
+        {% call ui::icon("dusk") %}<span>Dusk</span>
+    </button>
 </section>
-<section class="projects-section section-pad dark-band" id="projects">
-    <h2>Selected work</h2>
-    <div class="project-grid">
+<section class="work" id="projects" aria-labelledby="work-title">
+    <div class="choose">
+        <h2 id="work-title">Selected work</h2>
+        <div class="views" role="group" aria-label="Project layout" hidden>
+            <button aria-pressed="true" data-layout="gallery">{% call ui::icon("grid") %}Gallery</button>
+            <button aria-pressed="false" data-layout="list">{% call ui::icon("list") %}List</button>
+        </div>
+    </div>
+    <div class="posters">
         {% for project in projects %}
-        <a class="project-card{% if project.cover.is_some() %} illustrated{% endif %}" href="/projects/{{ project.slug }}">
-            <h3>{{ project.name }}</h3>
-            <p>{{ project.summary }}</p>
+        {% if let Some(art) = project.cover %}
+        <a class="project" href="/projects/{{ project.slug }}" data-toggle="{{ project.slug }}">
+            <span class="print grain">
+                <img src="/static/art/{{ art }}.webp" width="800" height="920" alt="" decoding="async">
+            </span>
+            <span class="label">{{ project.name }}{% call ui::icon("plus") %}</span>
+            <span class="summary">{{ project.summary }}</span>
         </a>
+        {% endif %}
         {% endfor %}
     </div>
-</section>
-<section class="about section-pad" id="about">
-    <h2>About me</h2>
-    <p>Most of my projects start with something I find myself doing over and over.</p>
-    <p id="stack">I work with React, TypeScript, Laravel, Rust and PostgreSQL.</p>
+    {% for project in projects %}
+    {% if project.cover.is_some() %}
+    {% call work::feature(project) %}
+    {% else if project.slug == "t3-code" %}
+    <a class="project extra" href="/projects/{{ project.slug }}" data-toggle="{{ project.slug }}">
+        <span class="inline">{% call ui::icon(project.slug) %}{{ project.name }}</span>
+        <span class="summary">{{ project.summary }}</span>
+        {% call ui::icon("plus") %}
+    </a>
+    {% call work::feature(project) %}
+    {% endif %}
+    {% endfor %}
 </section>
 {% endblock %}

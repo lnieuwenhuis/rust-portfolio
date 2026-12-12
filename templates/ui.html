@@ -1,0 +1,13 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro email(address) %}
+<div class="address">
+    <a class="inline" href="mailto:{{ address }}">{{ address }}{% call icon("out") %}</a>
+    <button class="copy" data-copy="{{ address }}" aria-label="Copy email address" hidden>
+        {% call icon("copy") %}
+    </button>
+    <span class="copy-result" role="status"></span>
+</div>
+{% endmacro %}

@@ -1,0 +1,82 @@
+{% import "ui.html" as ui %}
+
+{% macro feature(project) %}
+<section hidden class="feature" id="case-{{ project.slug }}" aria-labelledby="title-{{ project.slug }}" tabindex="-1">
+    <div class="copy-block">
+        <span class="identity inline">{% call ui::icon(project.slug) %}{{ project.name }}</span>
+        <h3 id="title-{{ project.slug }}">{{ project.headline }}</h3>
+        <p>{{ project.introduction }}</p>
+        <p class="stack">{{ project.stack }}</p>
+        <a class="read inline" href="/projects/{{ project.slug }}">Read the story {% call ui::icon("arrow") %}</a>
+    </div>
+    {% call demo(project) %}
+</section>
+{% endmacro %}
+
+{% macro demo(project) %}
+{% if project.slug == "macro-tracker" %}
+<div class="sample pizza" role="group" aria-label="Recipe portion calculator" data-kcal="1440">
+    <div class="pie">
+        <img src="/static/art/pizza.webp" width="610" height="610" alt="" loading="lazy">
+        <button type="button" class="pick" aria-label="Pick another pizza slice" hidden>
+            <canvas width="610" height="610" aria-hidden="true"></canvas>
+        </button>
+    </div>
+    <div class="portions">
+        <strong>Margherita pizza</strong>
+        <span>Example · 1,440 kcal</span>
+        <div class="stepper">
+            <button type="button" aria-label="Fewer slices" data-step="-1" hidden>{% call ui::icon("minus") %}</button>
+            <span class="slices">6 slices</span>
+            <button type="button" aria-label="More slices" data-step="1" hidden>{% call ui::icon("plus") %}</button>
+        </div>
+        <div class="amount">Per slice <output aria-live="polite"><b>240</b> kcal</output></div>
+    </div>
+</div>
+{% else if project.slug == "motortheorie-a" %}
+<div class="sample quiz">
+    <svg class="sign" role="img" aria-label="A red triangle containing a two-wheeled vehicle with pedals" viewBox="0 0 170 150" fill="none">
+        <path d="M75 16a11.5 11.5 0 0 1 20 0l65 111a10 10 0 0 1-8 15H18a10 10 0 0 1-8-15Z" stroke="#f6eee1" stroke-width="4" fill="#ca5038"/>
+        <path d="M85 28 142 127H28Z" fill="#f6eee1"/>
+        <g stroke="#26231d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="61" cy="104" r="15"/><circle cx="109" cy="104" r="15"/>
+            <path d="M61 104 73 83 84 104H61M84 104 100 82H73L70 76M65 76h10m34 28-13-34h10l-1 5"/>
+        </g>
+    </svg>
+    <div class="question">
+        <span>Practice question</span>
+        <strong>Which symbol is on the sign?</strong>
+        <div class="answers" hidden>
+            <button data-answer="yes">Bicycle</button>
+            <button>Tram</button>
+            <button>Motorbike</button>
+        </div>
+        <p class="result" role="status"></p>
+        <button class="retry inline" hidden>Try again {% call ui::icon("arrow") %}</button>
+        <noscript><details><summary>Show answer</summary>A bicycle.</details></noscript>
+    </div>
+</div>
+{% else if project.slug == "echoes-of-aether" %}
+<div class="sample valley">
+    <div class="art grain">
+        <img src="/static/art/aether.webp" width="800" height="920" loading="lazy" alt="An illustrated castle in the valley at dusk">
+    </div>
+    <div class="times" role="group" aria-label="Time of day" hidden>
+        <button data-time="dawn" aria-pressed="false">Dawn</button>
+        <button data-time="dusk" aria-pressed="true">Dusk</button>
+        <button data-time="night" aria-pressed="false">Night</button>
+    </div>
+</div>
+{% else if project.slug == "t3-code" %}
+<div class="sample tree">
+    <span>Example workspace</span>
+    <details open>
+        <summary>{% call ui::icon("t3-code") %} Portfolio redesign</summary>
+        <ul>
+            <li>Review the layout <span>Codex</span></li>
+            <li>Check mobile views <span>OpenCode</span></li>
+        </ul>
+    </details>
+</div>
+{% endif %}
+{% endmacro %}

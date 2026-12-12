@@ -29,7 +29,7 @@
         {% for project in projects %}
         {% if let Some(art) = project.cover %}
         <a class="project" id="{{ project.slug }}" href="/projects/{{ project.slug }}" data-toggle="{{ project.slug }}">
-            <span class="print grain">
+            <span class="print grain" data-print="{{ art }}">
                 <img src="/static/art/{{ art }}.webp" width="800" height="920" alt="" decoding="async">
             </span>
             <span class="label">{{ project.name }}{% call ui::icon("plus") %}</span>

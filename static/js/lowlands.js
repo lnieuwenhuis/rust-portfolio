@@ -64,10 +64,23 @@ function setupGallery(section) {
     let active;
     views.hidden = false;
 
+    function setLayout(layout) {
+        grid.classList.toggle("list", layout === "list");
+        for (const view of views.children) {
+            view.setAttribute("aria-pressed", String(view.dataset.layout === layout));
+        }
+    }
+    if (history.state?.layout === "list") setLayout("list");
     for (const button of views.querySelectorAll("button")) {
         button.addEventListener("click", () => {
-            grid.classList.toggle("list", button.dataset.layout === "list");
-            for (const view of views.children) view.setAttribute("aria-pressed", String(view === button));
+            const layout = button.dataset.layout;
+            if (button.getAttribute("aria-pressed") === "true") return;
+            const update = () => {
+                setLayout(layout);
+                history.replaceState({ ...history.state, layout }, "");
+            };
+            if (motion.matches && document.startViewTransition) document.startViewTransition(update);
+            else update();
         });
     }
 
@@ -78,6 +91,7 @@ function setupGallery(section) {
             document.getElementById(active.getAttribute("aria-controls")).hidden = true;
         }
         active = close ? null : toggle;
+        if (userInitiated) history.replaceState({ ...history.state, project: active?.id ?? null }, "");
         if (!active) {
             toggle.focus({ preventScroll: true });
             toggle.scrollIntoView({ block: "nearest" });
@@ -109,9 +123,12 @@ function setupGallery(section) {
     const linked = () => toggles.find((toggle) => "#" + toggle.id === location.hash);
     const initial = section.querySelector(".feature:not([hidden])");
     const first =
-        linked() || toggles.find((t) => t.getAttribute("aria-controls") === initial?.id) || toggles[0];
+        toggles.find((t) => t.id === history.state?.project) ||
+        linked() ||
+        toggles.find((t) => t.getAttribute("aria-controls") === initial?.id) ||
+        toggles[0];
     if (initial) initial.hidden = true;
-    if (first) choose(first, false);
+    if (first && history.state?.project !== null) choose(first, false);
     window.addEventListener("hashchange", () => {
         const target = linked();
         if (target && active !== target) choose(target, false);

@@ -1370,6 +1370,31 @@ dialog .address {
         white-space: normal;
     }
 }
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    @view-transition {
+        navigation: auto;
+    }
+    [data-print="motor"] {
+        view-transition-name: helmet;
+    }
+    [data-print="macro"] {
+        view-transition-name: orange;
+    }
+    [data-print="aether"] {
+        view-transition-name: castle;
+    }
+    ::view-transition-group(*) {
+        animation-duration: 0.3s;
+        animation-timing-function: cubic-bezier(0.16, 0.88, 0.25, 1);
+    }
+    ::view-transition-group(root) {
+        animation-duration: 0.18s;
+    }
+    ::view-transition-new(root) {
+        animation-delay: 0.09s;
+        animation-fill-mode: both;
+    }
+}
 @media (prefers-reduced-motion: no-preference) {
     @keyframes turn {
         from {

@@ -30,7 +30,7 @@
             {% endif %}
         </div>
         {% if let Some(art) = project.cover %}
-        <div class="print grain">
+        <div class="print grain" data-print="{{ art }}">
             <img src="/static/art/{{ art }}.webp" width="800" height="920" alt="">
         </div>
         {% else if project.slug == "t3-code" %}

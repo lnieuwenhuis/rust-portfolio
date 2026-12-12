@@ -118,6 +118,11 @@ function setupGallery(section) {
 // Decode the next illustration before fading it in. Keep only the latest request.
 function illustration(frame, selector) {
     let current = frame.querySelector(selector);
+    const area = frame.closest(".hero, .valley");
+    const warning = document.createElement("span");
+    warning.setAttribute("role", "status");
+    warning.className = "art-error";
+    let timer;
     let latest = 0;
     return async (url, alt, small) => {
         const id = ++latest;
@@ -129,10 +134,16 @@ function illustration(frame, selector) {
         try {
             await next.decode();
         } catch {
-            if (id === latest) frame.dispatchEvent(new Event("illustrationerror", { bubbles: true }));
+            if (id === latest) {
+                clearTimeout(timer);
+                area.append(warning);
+                warning.textContent = "The illustration couldn’t load. Try again.";
+                timer = setTimeout(() => warning.remove(), 4200);
+            }
             return false;
         }
         if (id !== latest) return false;
+        warning.remove();
         next.classList.add("incoming");
         current.after(next);
         const previous = current;
@@ -199,7 +210,6 @@ function setupValley(valley) {
 function setupPizza(sample) {
     const canvas = sample.querySelector("canvas");
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
     const pie = sample.querySelector("img");
     const label = sample.querySelector(".slices");
     const amount = sample.querySelector("output");
@@ -236,6 +246,7 @@ function setupPizza(sample) {
     }
 
     function reveal() {
+        if (pick.hidden) return;
         cancelAnimationFrame(animation);
         if (!motion.matches) {
             draw(19);
@@ -250,26 +261,15 @@ function setupPizza(sample) {
         animation = requestAnimationFrame(step);
     }
 
-    function initialize() {
+    function showArtwork() {
+        if (!pie.naturalWidth) {
+            sample.querySelector(".pie").hidden = true;
+            return;
+        }
+        if (!ctx) return;
         draw(19);
         pick.hidden = false;
         pie.hidden = true;
-        for (const button of buttons) {
-            button.hidden = false;
-            button.addEventListener("click", () => {
-                const change = Number(button.dataset.step);
-                count = Math.max(2, Math.min(12, count + change));
-                label.textContent = count + " slices";
-                amount.querySelector("b").textContent = Math.round(energy / count);
-                amount.setAttribute(
-                    "aria-label",
-                    count + " slices, " + Math.round(energy / count) + " kilocalories per slice",
-                );
-                buttons[0].disabled = count === 2;
-                buttons[1].disabled = count === 12;
-                reveal();
-            });
-        }
         pick.addEventListener("click", (event) => {
             const step = (Math.PI * 2) / count;
             if (event.detail === 0) {
@@ -284,29 +284,76 @@ function setupPizza(sample) {
             reveal();
         });
     }
-    if (pie.complete && pie.naturalWidth) initialize();
-    else pie.addEventListener("load", initialize, { once: true });
+    for (const button of buttons) {
+        button.hidden = false;
+        button.addEventListener("click", () => {
+            count = Math.max(2, Math.min(12, count + Number(button.dataset.step)));
+            const perSlice = Math.round(energy / count);
+            label.textContent = count + " slices";
+            amount.querySelector("b").textContent = perSlice;
+            amount.setAttribute("aria-label", count + " slices, " + perSlice + " kilocalories per slice");
+            buttons[0].disabled = count === 2;
+            buttons[1].disabled = count === 12;
+            reveal();
+        });
+    }
+    if (pie.complete) showArtwork();
+    else {
+        pie.addEventListener("load", showArtwork, { once: true });
+        pie.addEventListener("error", showArtwork, { once: true });
+    }
 }
 
 function setupQuestion(sample) {
     const answers = sample.querySelector(".answers");
     const status = sample.querySelector(".result");
     const retry = sample.querySelector(".retry");
+    const sign = sample.querySelector(".sign");
+    const progress = sample.querySelector(".progress");
+    const rounds = [
+        ["bike", sign.getAttribute("aria-label"), "Cyclists. Look for the frame and pedals."],
+        [
+            "tram",
+            "A carriage with a roof connection and a pair of rails",
+            "Trams. The diamond on top connects to an overhead wire.",
+        ],
+        ["walk", "A figure striding forward on two legs", "Pedestrians. The figure is on foot."],
+    ];
+    let index = 0;
+    let score = 0;
+    function present() {
+        const [symbol, description] = rounds[index];
+        for (const shape of sign.querySelectorAll("[data-symbol]")) {
+            shape.toggleAttribute("hidden", shape.dataset.symbol !== symbol);
+        }
+        sign.setAttribute("aria-label", description);
+        progress.textContent = "Practice " + (index + 1) + " of " + rounds.length;
+        status.textContent = "";
+        retry.hidden = true;
+        answers.inert = false;
+        answers.setAttribute("role", "group");
+        answers.setAttribute("aria-label", progress.textContent + ". What’s crossing here? " + description);
+    }
     answers.hidden = false;
+    present();
     for (const choice of answers.children) {
         choice.addEventListener("click", () => {
-            status.textContent = choice.dataset.answer
-                ? "Correct. It’s a bicycle."
-                : "Look at the pedals. It’s a bicycle.";
-            answers.hidden = true;
+            const [symbol, , explanation] = rounds[index];
+            const correct = choice.dataset.answer === symbol;
+            if (correct) score++;
+            const last = index === rounds.length - 1;
+            status.textContent = (correct ? "Correct! " : "Not quite. ") + explanation;
+            if (last) status.textContent += " " + score + " of " + rounds.length + " correct.";
+            answers.inert = true;
+            retry.querySelector("span").textContent = last ? "Try again" : "Next sign";
             retry.hidden = false;
             retry.focus({ preventScroll: true });
         });
     }
     retry.addEventListener("click", () => {
-        retry.hidden = true;
-        status.textContent = "";
-        answers.hidden = false;
+        index = (index + 1) % rounds.length;
+        if (index === 0) score = 0;
+        present();
         answers.firstElementChild.focus({ preventScroll: true });
     });
 }
@@ -318,12 +365,3 @@ document.querySelectorAll(".sky").forEach(setupSky);
 document.querySelectorAll(".valley").forEach(setupValley);
 document.querySelectorAll(".pizza").forEach(setupPizza);
 document.querySelectorAll(".quiz").forEach(setupQuestion);
-document.addEventListener("illustrationerror", (event) => {
-    const area = event.target.closest(".hero, .valley");
-    const status = area.querySelector("[role=status]") || document.createElement("span");
-    status.setAttribute("role", "status");
-    status.className = "art-error";
-    status.textContent = "The illustration couldn’t load. Try again.";
-    area.append(status);
-    setTimeout(() => status.remove(), 4200);
-});

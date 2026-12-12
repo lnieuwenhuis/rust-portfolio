@@ -38,22 +38,39 @@
     <svg class="sign" role="img" aria-label="A red triangle containing a two-wheeled vehicle with pedals" viewBox="0 0 170 150" fill="none">
         <path d="M75 16a11.5 11.5 0 0 1 20 0l65 111a10 10 0 0 1-8 15H18a10 10 0 0 1-8-15Z" stroke="#f6eee1" stroke-width="4" fill="#ca5038"/>
         <path d="M85 28 142 127H28Z" fill="#f6eee1"/>
-        <g stroke="#26231d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <g data-symbol="bike" stroke="#26231d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="61" cy="104" r="15"/><circle cx="109" cy="104" r="15"/>
             <path d="M61 104 73 83 84 104H61M84 104 100 82H73L70 76M65 76h10m34 28-13-34h10l-1 5"/>
         </g>
+        <g data-symbol="tram" hidden fill="#26231d" stroke="#26231d" stroke-width="3">
+            <path d="M85 55 96 63 85 71 74 63Z" fill="none"/>
+            <rect x="65" y="71" width="40" height="41" rx="6"/>
+            <path fill="#f6eee1" d="M69 76H101V96H69Z"/>
+            <path d="M85 76v19M74 111l-8 11m30-11 8 11M69 118h32"/>
+            <circle cx="74" cy="104" r="3" fill="#f6eee1" stroke="none"/>
+            <circle cx="96" cy="104" r="3" fill="#f6eee1" stroke="none"/>
+        </g>
+        <g data-symbol="walk" hidden fill="#26231d" stroke="#26231d">
+            <circle cx="91" cy="62" r="6"/>
+            <path d="m64 93 9-16 15-5 7 11 12 7m-20-17-7 20 12 9 6 16m-18-25-7 15-13 9"
+                  fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
     </svg>
     <div class="question">
-        <span>Practice question</span>
-        <strong>Which symbol is on the sign?</strong>
-        <div class="answers" hidden>
-            <button data-answer="yes">Bicycle</button>
-            <button>Tram</button>
-            <button>Motorbike</button>
+        <span class="progress">Practice question</span>
+        <strong>What’s crossing here?</strong>
+        <div class="responses">
+            <div class="answers" hidden>
+                <button data-answer="bike">Cyclists</button>
+                <button data-answer="walk">Pedestrians</button>
+                <button data-answer="tram">Trams</button>
+            </div>
+            <div class="feedback">
+                <p class="result" role="status"></p>
+                <button class="retry inline" hidden><span>Next sign</span> {% call ui::icon("arrow") %}</button>
+            </div>
         </div>
-        <p class="result" role="status"></p>
-        <button class="retry inline" hidden>Try again {% call ui::icon("arrow") %}</button>
-        <noscript><details><summary>Show answer</summary>A bicycle.</details></noscript>
+        <noscript><details><summary>Show answer</summary>Cyclists. You can see the pedals on the bicycle.</details></noscript>
     </div>
 </div>
 {% else if project.slug == "echoes-of-aether" %}

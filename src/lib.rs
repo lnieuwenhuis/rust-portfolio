@@ -82,7 +82,9 @@ pub fn app(config: &Config) -> Result<Router> {
     } else {
         "User-agent: *\nDisallow: /\n".into()
     };
-    let assets = ServeDir::new("static").append_index_html_on_directories(false);
+    let assets = ServeDir::new("static")
+        .with_buf_chunk_size(16 * 1024)
+        .append_index_html_on_directories(false);
     let health = (
         [(header::CONTENT_TYPE, "application/json")],
         r#"{"status":"ok"}"#,
@@ -108,6 +110,10 @@ pub fn app(config: &Config) -> Result<Router> {
         .layer(SetResponseHeaderLayer::overriding(
             header::X_CONTENT_TYPE_OPTIONS,
             HeaderValue::from_static("nosniff"),
+        ))
+        .layer(SetResponseHeaderLayer::overriding(
+            header::REFERRER_POLICY,
+            HeaderValue::from_static("no-referrer"),
         ))
         .layer(SetResponseHeaderLayer::overriding(
             header::CONTENT_SECURITY_POLICY,

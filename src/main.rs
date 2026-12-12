@@ -1,10 +1,18 @@
 use std::net::Ipv4Addr;
 
 use lars_portfolio::{app, config::Config};
-use tokio::{net::TcpListener, signal};
+use tokio::{net::TcpListener, runtime::Builder, signal};
 
-#[tokio::main(flavor = "current_thread")]
-async fn main() -> anyhow::Result<()> {
+fn main() -> anyhow::Result<()> {
+    // Bound the file workers that ServeDir uses for concurrent artwork requests.
+    Builder::new_current_thread()
+        .max_blocking_threads(2)
+        .enable_all()
+        .build()?
+        .block_on(serve())
+}
+
+async fn serve() -> anyhow::Result<()> {
     match dotenvy::dotenv() {
         Ok(_) => {}
         Err(error) if error.not_found() => {}

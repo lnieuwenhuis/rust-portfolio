@@ -679,13 +679,13 @@ p.stack {
 .answers button {
     text-align: left;
     box-shadow: inset 0 0 0 1px #575046;
-    min-height: 40px;
 }
 .answers button:hover {
     box-shadow: inset 0 0 0 1px var(--clay);
 }
 .answers button,
 .times button {
+    min-height: 44px;
     padding: 0.52em 0.75em;
     background: #35322e;
     border-radius: 0.5em;
@@ -699,7 +699,7 @@ p.stack {
     line-height: 1.4;
 }
 .retry {
-    min-height: 40px;
+    min-height: 44px;
     margin-top: 0.7em;
     color: var(--clay);
 }
@@ -1089,10 +1089,6 @@ dialog .address {
     .tree {
         padding: 6cqw;
     }
-    .times button,
-    .answers button {
-        min-height: 38px;
-    }
 }
 @container (max-width: 570px) or (width < 29rem) {
     .masthead {
@@ -1275,7 +1271,7 @@ dialog .address {
         width: 30%;
     }
     .stepper button {
-        width: 29px;
+        width: 30px;
     }
     .amount b {
         font-size: 1.36em;
@@ -1382,6 +1378,15 @@ dialog .address {
     }
     [data-print="aether"] {
         view-transition-name: castle;
+    }
+    .posters:not(.switching) .project[aria-expanded="false"] [data-print] {
+        view-transition-name: none;
+    }
+    ::view-transition-group(helmet),
+    ::view-transition-group(orange),
+    ::view-transition-group(castle) {
+        overflow: hidden;
+        border-radius: 0.5rem;
     }
     ::view-transition-group(*) {
         animation-duration: 0.3s;

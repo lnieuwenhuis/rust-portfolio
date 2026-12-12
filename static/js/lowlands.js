@@ -79,8 +79,13 @@ function setupGallery(section) {
                 setLayout(layout);
                 history.replaceState({ ...history.state, layout }, "");
             };
-            if (motion.matches && document.startViewTransition) document.startViewTransition(update);
-            else update();
+            if (!motion.matches || !document.startViewTransition) {
+                update();
+                return;
+            }
+            grid.classList.add("switching");
+            const change = document.startViewTransition(update);
+            change.finished.then(() => grid.classList.remove("switching"));
         });
     }
 
@@ -184,10 +189,9 @@ function setupSky(button) {
     let turn;
     motion.addEventListener("change", () => turn?.cancel());
     button.hidden = false;
-    button.addEventListener("click", async () => {
+    async function setSky(next, remember) {
         if (button.getAttribute("aria-busy") === "true") return;
         button.setAttribute("aria-busy", "true");
-        const next = (index + 1) % times.length;
         const time = times[next];
         const src = "/static/art/lowlands-" + time;
         const ready = await paint(src + ".webp", "", src + "-small.webp");
@@ -200,13 +204,18 @@ function setupSky(button) {
             "aria-label",
             "Change the sky from " + time + " to " + times[(index + 1) % times.length],
         );
+        if (!remember) return;
+        history.replaceState({ ...history.state, sky: time }, "");
         if (motion.matches && turn?.playState !== "running") {
             turn = sails.animate([{ rotate: "0deg" }, { rotate: "90deg" }], {
                 duration: 4200,
                 easing: "cubic-bezier(.25,.36,.25,1)",
             });
         }
-    });
+    }
+    const saved = times.indexOf(history.state?.sky);
+    if (saved > 0) setSky(saved, false);
+    button.addEventListener("click", () => setSky((index + 1) % times.length, true));
 }
 
 function setupValley(valley) {

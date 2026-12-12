@@ -404,3 +404,7 @@ document.querySelectorAll(".sky").forEach(setupSky);
 document.querySelectorAll(".valley").forEach(setupValley);
 document.querySelectorAll(".pizza").forEach(setupPizza);
 document.querySelectorAll(".quiz").forEach(setupQuestion);
+// Wait for one styled frame so a late stylesheet can't animate from browser defaults.
+requestAnimationFrame(() =>
+    requestAnimationFrame(() => document.documentElement.classList.add("interactive")),
+);

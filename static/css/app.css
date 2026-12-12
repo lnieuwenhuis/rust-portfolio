@@ -37,6 +37,8 @@ summary {
     color: inherit;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+}
+.interactive :where(button, a, summary) {
     transition:
         color 0.18s,
         background-color 0.18s,
@@ -93,6 +95,8 @@ svg {
     stroke-width: 1.7;
     stroke-linecap: round;
     stroke-linejoin: round;
+}
+.interactive .icon {
     transition: transform 0.22s ease-out;
 }
 .inline {

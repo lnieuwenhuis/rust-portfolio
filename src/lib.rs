@@ -1,149 +1,176 @@
-pub mod auth;
 pub mod config;
-pub mod csrf;
-pub mod db;
-pub mod error;
-pub mod markdown;
-pub mod models;
-pub mod routes;
-pub mod seed;
+mod projects;
 
-use std::{net::SocketAddr, sync::Arc};
-
-use axum::{Router, http::header};
-use tokio::net::TcpListener;
-use tower::ServiceBuilder;
+use anyhow::Result;
+use askama::Template;
+use axum::{
+    Router,
+    body::Bytes,
+    http::{HeaderName, HeaderValue, StatusCode, header},
+    response::Html,
+    routing::get,
+};
 use tower_http::{
     compression::CompressionLayer, services::ServeDir, set_header::SetResponseHeaderLayer,
-    trace::TraceLayer,
 };
-use tracing_subscriber::{EnvFilter, fmt};
 
-use crate::{auth::SessionStore, config::Config, db::DbPool};
+use config::{CONTACT_EMAIL, Config};
+use projects::{PROJECTS, Project};
 
-#[derive(Clone)]
-pub struct AppState {
-    pub config: Config,
-    pub pool: DbPool,
-    pub sessions: SessionStore,
+#[derive(Template)]
+#[template(path = "index.html")]
+struct Home<'a> {
+    origin: &'a str,
+    projects: &'static [Project],
+    email: &'static str,
 }
 
-pub fn app(state: Arc<AppState>) -> Router {
-    Router::new()
-        .merge(routes::public::router())
-        .merge(routes::admin::router())
-        .nest_service(
-            "/static",
-            ServiceBuilder::new()
-                .layer(SetResponseHeaderLayer::if_not_present(
-                    header::CACHE_CONTROL,
-                    header::HeaderValue::from_static("public, max-age=31536000, immutable"),
-                ))
-                .service(ServeDir::new("static").append_index_html_on_directories(false)),
-        )
-        .layer(CompressionLayer::new())
-        .layer(TraceLayer::new_for_http())
-        .with_state(state)
+#[derive(Template)]
+#[template(path = "project_detail.html")]
+struct CaseStudy<'a> {
+    origin: &'a str,
+    project: &'static Project,
+    next: &'static Project,
+    email: &'static str,
 }
 
-pub async fn run() -> anyhow::Result<()> {
-    dotenvy::dotenv().ok();
-
-    let config = Config::from_env()?;
-    fmt()
-        .with_env_filter(
-            EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| EnvFilter::new(config.rust_log.clone())),
-        )
-        .init();
-
-    let pool = db::connect(&config.database_url).await?;
-    sqlx::migrate!("./migrations").run(&pool).await?;
-    seed::seed_if_empty(&pool).await?;
-
-    let state = Arc::new(AppState {
-        config,
-        pool,
-        sessions: SessionStore::new(),
-    });
-
-    let addr: SocketAddr = state.config.bind_addr()?;
-    tracing::info!(%addr, "starting lars-portfolio");
-    let listener = TcpListener::bind(addr).await?;
-    axum::serve(listener, app(state))
-        .with_graceful_shutdown(shutdown_signal())
-        .await?;
-
-    Ok(())
+#[derive(Template)]
+#[template(path = "not_found.html")]
+struct NotFound<'a> {
+    origin: &'a str,
+    email: &'static str,
 }
 
-async fn shutdown_signal() {
-    let ctrl_c = async {
-        tokio::signal::ctrl_c()
-            .await
-            .expect("failed to install Ctrl+C handler");
+fn page(template: impl Template) -> Result<Html<Bytes>> {
+    Ok(Html(template.render()?.into()))
+}
+
+pub fn app(config: &Config) -> Result<Router> {
+    let origin = config.origin.as_str();
+    let email = CONTACT_EMAIL;
+    let home = Home {
+        origin,
+        projects: PROJECTS,
+        email,
     };
+    let mut site = Router::new().route("/", get(page(home)?));
+    let mut sitemap = format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>{origin}/</loc></url>
+"#
+    );
 
-    #[cfg(unix)]
-    let terminate = async {
-        tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
-            .expect("failed to install signal handler")
-            .recv()
-            .await;
-    };
-
-    #[cfg(not(unix))]
-    let terminate = std::future::pending::<()>();
-
-    tokio::select! {
-        _ = ctrl_c => {},
-        _ = terminate => {},
+    for (index, project) in PROJECTS.iter().enumerate() {
+        let path = format!("/projects/{}", project.slug);
+        let next = &PROJECTS[(index + 1) % PROJECTS.len()];
+        site = site.route(
+            &path,
+            get(page(CaseStudy {
+                origin,
+                project,
+                next,
+                email,
+            })?),
+        );
+        sitemap.push_str(&format!("  <url><loc>{origin}{path}</loc></url>\n"));
     }
+    sitemap.push_str("</urlset>\n");
+
+    let robots = if config.indexable {
+        format!("User-agent: *\nAllow: /\nSitemap: {origin}/sitemap.xml\n")
+    } else {
+        "User-agent: *\nDisallow: /\n".into()
+    };
+    let assets = ServeDir::new("static").append_index_html_on_directories(false);
+    let health = (
+        [(header::CONTENT_TYPE, "application/json")],
+        r#"{"status":"ok"}"#,
+    );
+    let xml = (
+        [(header::CONTENT_TYPE, "application/xml; charset=utf-8")],
+        Bytes::from(sitemap),
+    );
+    let policy = HeaderValue::from_static(
+        "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'",
+    );
+    let mut router = site
+        .route("/health", get(health))
+        .route("/robots.txt", get(robots))
+        .route("/sitemap.xml", get(xml))
+        .nest_service("/static", assets)
+        .fallback((StatusCode::NOT_FOUND, page(NotFound { origin, email })?))
+        .layer(CompressionLayer::new())
+        .layer(SetResponseHeaderLayer::if_not_present(
+            header::CACHE_CONTROL,
+            HeaderValue::from_static("public, no-cache"),
+        ))
+        .layer(SetResponseHeaderLayer::overriding(
+            header::X_CONTENT_TYPE_OPTIONS,
+            HeaderValue::from_static("nosniff"),
+        ))
+        .layer(SetResponseHeaderLayer::overriding(
+            header::CONTENT_SECURITY_POLICY,
+            policy,
+        ));
+
+    if !config.indexable {
+        router = router.layer(SetResponseHeaderLayer::overriding(
+            HeaderName::from_static("x-robots-tag"),
+            HeaderValue::from_static("noindex, nofollow"),
+        ));
+    }
+    Ok(router)
 }
 
 #[cfg(test)]
 mod tests {
-    use std::sync::Arc;
-
+    use super::*;
     use axum::{
-        body::Body,
-        http::{Request, StatusCode},
+        body::{Body, to_bytes},
+        http::Request,
     };
-    use sqlx::postgres::PgPoolOptions;
     use tower::ServiceExt;
-
-    use crate::{AppState, auth::SessionStore, config::Config};
 
     #[tokio::test]
     async fn health_route_returns_ok() {
-        let pool = PgPoolOptions::new()
-            .connect_lazy("postgres://postgres:postgres@localhost/lars_portfolio")
-            .expect("lazy pool should be created");
-        let state = Arc::new(AppState {
-            config: Config {
-                database_url: "postgres://postgres:postgres@localhost/lars_portfolio".to_string(),
-                admin_username: "lars".to_string(),
-                session_secret: "0123456789012345678901234567890123456789012345678901234567890123"
-                    .to_string(),
-                base_url: "http://localhost:3000".to_string(),
-                rust_log: "info".to_string(),
-                port: 3000,
-                secure_cookies: false,
-            },
-            pool,
-            sessions: SessionStore::new(),
-        });
-
-        let response = super::app(state)
-            .oneshot(
-                Request::builder()
-                    .uri("/health")
-                    .body(Body::empty())
-                    .unwrap(),
-            )
+        let config = Config::new(3000, "http://localhost:3000", None).unwrap();
+        let response = app(&config)
+            .unwrap()
+            .oneshot(Request::get("/health").body(Body::empty()).unwrap())
             .await
-            .expect("request should complete");
+            .unwrap();
 
         assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(response.headers()[header::CONTENT_TYPE], "application/json");
+        assert_eq!(
+            to_bytes(response.into_body(), 128).await.unwrap(),
+            r#"{"status":"ok"}"#
+        );
+    }
+
+    #[tokio::test]
+    async fn only_the_production_site_can_be_indexed() {
+        for (base, environment, public) in [
+            ("https://safasfly.dev/", "production", true),
+            ("https://staging.safasfly.dev", "staging", false),
+            ("https://safasfly.dev", "staging", false),
+            ("https://preview.example", "production", false),
+        ] {
+            let config = Config::new(3000, base, Some(environment)).unwrap();
+            let response = app(&config)
+                .unwrap()
+                .oneshot(Request::get("/robots.txt").body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(response.headers().contains_key("x-robots-tag"), !public);
+            let rules = to_bytes(response.into_body(), 512).await.unwrap();
+            let expected = if public {
+                "User-agent: *\nAllow: /\nSitemap: https://safasfly.dev/sitemap.xml\n"
+            } else {
+                "User-agent: *\nDisallow: /\n"
+            };
+            assert_eq!(rules, expected);
+        }
     }
 }

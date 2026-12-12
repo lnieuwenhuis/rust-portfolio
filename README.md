@@ -1,94 +1,26 @@
-# Lars Portfolio
+# Lars Nieuwenhuis • safasfly.dev
 
-A Rust-first portfolio website for Lars Nieuwenhuis. The app uses Axum, Askama, SQLx, PostgreSQL, Tokio, secure cookie sessions, CSRF checks, and small vanilla CSS/JS.
+A single Rust process serves the portfolio. Askama renders the pages at startup and Axum serves them on a single-threaded Tokio runtime. There is no database, sign-in or admin dashboard.
 
-## Stack
+## Run locally
 
-- Rust with Axum for routing and the web server
-- Askama for type-safe server-rendered templates
-- SQLx and PostgreSQL for projects
-- First-login admin setup with Argon2 password storage
-- Handcrafted CSS and a small JavaScript file for public UI polish
-- Railway-ready build and run settings
+Use the Rust toolchain pinned in `rust-toolchain.toml`. From the repository root, run `cargo run --locked` and open <http://localhost:3000>. No configuration is required. An optional `.env` can set `PORT` and `BASE_URL`.
 
-## Environment
+## Edit content
 
-Copy `.env.example` to `.env` and fill in:
+Edit the ordered project entries in `src/projects.rs`. Each slug supplies its own page at `/projects/{slug}` and an entry in `/sitemap.xml`. Keep published slugs stable. Only add links and details cleared for publication. The contact address lives in `src/config.rs`.
 
-```env
-DATABASE_URL=postgres://postgres:postgres@localhost:5432/lars_portfolio
-PGUSER=postgres
-PGPASSWORD=postgres
-ADMIN_USERNAME=lars
-SESSION_SECRET=replace_with_64_char_random_secret
-BASE_URL=http://localhost:3000
-RUST_LOG=info
-```
+## Verify
 
-`PORT` is read automatically when present. Locally, the app defaults to `3000` and listens on `0.0.0.0:3000`.
-
-`DATABASE_URL` is the base PostgreSQL connection string. When `PGUSER` or `PGPASSWORD` are present, the app injects them into `DATABASE_URL` before connecting.
-
-Optional public GitHub and LinkedIn links are intentionally blank in `src/config.rs`. Add real public URLs there when ready.
-
-## Local Setup
-
-1. Install Rust.
-2. Start PostgreSQL. With Docker available, run:
-
-   ```powershell
-   docker compose up -d
-   ```
-
-3. Copy the example environment file:
-
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-4. Set a long random `SESSION_SECRET`.
-5. Run the app:
-
-   ```powershell
-   cargo run
-   ```
-
-6. Open `http://localhost:3000`.
-
-The app runs embedded SQLx migrations on startup and seeds safe draft projects only when the database is empty.
-
-## Admin
-
-Visit `/admin/login`. The first time, the form creates the admin password and stores a salted Argon2 hash in PostgreSQL. After that, the same screen becomes the normal login.
-
-The default admin username is `lars` unless `ADMIN_USERNAME` is set. There is no default password.
-
-The admin area can create, edit, publish or unpublish, reorder, and delete projects. JavaScript is not required for those workflows.
-
-## Railway Deploy
-
-1. Create a new Railway project.
-2. Add a PostgreSQL service.
-3. Import this GitHub repository.
-4. Set these environment variables on the app service:
-
-   ```env
-   DATABASE_URL=...
-   PGUSER=...
-   PGPASSWORD=...
-   ADMIN_USERNAME=lars
-   SESSION_SECRET=...
-   BASE_URL=https://your-domain.example
-   RUST_LOG=info
-   ```
-
-5. Deploy. `railway.toml` uses Railpack, builds with `cargo build --release`, copies the compiled binary to Railpack's `./bin` runtime path, starts `./bin/lars-portfolio`, and checks `/health`.
-6. Open `/admin/login` on the deployed domain and create the admin password.
-
-## Useful Checks
-
-```powershell
+```sh
 cargo fmt --check
-cargo clippy --all-targets --all-features
-cargo test
+cargo clippy --locked --all-targets --all-features -- -D warnings
+cargo test --locked
+cargo build --release --locked
 ```
+
+## Railway
+
+`railway.toml` builds the release binary, runs it from the project root and checks `/health`. Keep the `static/` directory alongside `bin/`. Railway supplies `PORT`. Set `BASE_URL` to the public origin of each environment without a path. Only the canonical production origin is indexable.
+
+The `staging` branch deploys to staging.safasfly.dev. The production service follows `main` and requires separate owner approval. Do not remove any previous database volume as part of a code rollout. A rollback to a version that uses the old editor also needs its original database, configuration and secrets.

@@ -3,40 +3,33 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Lars Nieuwenhuis | Software Developer{% endblock %}</title>
-    <meta name="description" content="{% block description %}Portfolio of Lars Nieuwenhuis, a Netherlands-based full-stack software developer.{% endblock %}">
-    <meta name="theme-color" content="#ffffff">
+    <title>{% block title %}Lars Nieuwenhuis | Full-stack developer{% endblock %}</title>
+    <meta name="description" content="{% block description %}I’m Lars, a full-stack developer in the Netherlands. Explore my web apps, developer tools and a fantasy RPG in progress.{% endblock %}">
+    <meta name="theme-color" content="#151514">
+    {% block canonical %}<link rel="canonical" href="{{ origin }}/">{% endblock %}
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Lars Nieuwenhuis | Software Developer">
-    <meta property="og:description" content="Practical tools, full-stack systems, and a Rust-first portfolio.">
-    <meta property="og:image" content="/static/og-card.svg">
-    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/static/css/app.css?v=20260621-human-copy-1">
+    <meta property="og:title" content="{% block social_title %}Lars Nieuwenhuis | Full-stack developer{% endblock %}">
+    <meta property="og:description" content="{% block social_summary %}Web apps, developer tools and a game in progress, from the Netherlands.{% endblock %}">
+    <meta property="og:image" content="{{ origin }}/static/og-card.svg">
+    <link rel="icon" href="/static/favicon.svg">
+    <link rel="stylesheet" href="/static/css/app.css?v=lowlands">
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
-        <a class="brand-mark" href="/" aria-label="Lars Nieuwenhuis home">
-            <span>LN</span>
-        </a>
-        <p class="header-role">Software developer</p>
-        <nav class="site-nav" aria-label="Primary navigation">
+        <a class="brand-mark" href="/" aria-label="Lars Nieuwenhuis home">LN</a>
+        <nav class="site-nav" aria-label="Primary">
+            <a href="/#projects">Work</a>
             <a href="/#about">About</a>
-            <a href="/#projects">Projects</a>
-            <a href="/#stack">Stack</a>
-            <a href="/#contact">Contact</a>
+            <a href="mailto:{{ email }}">Get in touch</a>
         </nav>
     </header>
-
     <main id="main">
         {% block content %}{% endblock %}
     </main>
-
-    <footer class="site-footer">
-        <p>Lars Nieuwenhuis</p>
-        <p>&copy; 2026 Lars Nieuwenhuis. All rights reserved.</p>
+    <footer class="site-footer" id="contact">
+        <a href="mailto:{{ email }}">{{ email }}</a>
+        <a href="#top">Back to top</a>
     </footer>
-
-    <script src="/static/js/visuals.js?v=20260621-human-copy-1" defer></script>
 </body>
 </html>

@@ -869,6 +869,51 @@ p.stack {
     align-self: start;
     aspect-ratio: 1.5;
 }
+.memory {
+    margin: 0;
+    padding: 3.2cqw;
+    font-variant-numeric: tabular-nums;
+}
+.memory figcaption {
+    font: 400 1.55em/1.1 var(--serif);
+    letter-spacing: -0.035em;
+}
+.reading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.3em 0.7em;
+    margin-top: 1.5em;
+    color: #d6cec3;
+}
+.memory .reading strong {
+    font-size: 1.15em;
+    color: var(--ink);
+}
+.scale {
+    height: 0.74em;
+    margin-top: 0.5em;
+    background: #3a3530;
+    border-radius: 0.15em;
+    overflow: hidden;
+}
+.scale.previous {
+    background: repeating-linear-gradient(-55deg, #ae9b87 0 2px, #776552 2px 4px);
+}
+.scale.rebuilt::before {
+    content: "";
+    display: block;
+    height: 100%;
+    width: calc(2.45 / 76.69 * 100%);
+    background: #efab84;
+}
+.memory p {
+    font-size: max(0.82rem, 0.86em);
+    margin-top: 2em;
+    line-height: 1.55;
+    color: #beb7aa;
+}
 .story .next {
     border-top: 1px solid var(--line);
     padding: 3cqw 0;

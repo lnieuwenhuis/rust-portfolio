@@ -50,7 +50,18 @@
             <p>{{ paragraph }}</p>
             {% endfor %}
         </div>
-        {% if project.cover.is_some() %}{% call work::demo(project, true) %}{% endif %}
+        {% if project.cover.is_some() %}
+        {% call work::demo(project, true) %}
+        {% else if project.slug == "rust-portfolio" %}
+        <figure class="sample memory" aria-labelledby="memory-title">
+            <figcaption id="memory-title">Average staging memory</figcaption>
+            <div class="reading">With the editor <strong>76.69 MB</strong></div>
+            <div class="scale previous" aria-hidden="true"></div>
+            <div class="reading">After the rebuild <strong>2.45 MB</strong></div>
+            <div class="scale rebuilt" aria-hidden="true"></div>
+            <p>Railway measured every 30 seconds from 20:30 to 21:30 CET on 11 and 12 December 2026. Each hour includes 120 samples.</p>
+        </figure>
+        {% endif %}
     </div>
     <a class="next" href="/projects/{{ next.slug }}">
         <span>Next project</span>

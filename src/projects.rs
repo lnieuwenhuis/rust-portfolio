@@ -91,8 +91,9 @@ pub const PROJECTS: &[Project] = &[
         headline: "Keeping a small site small",
         introduction: "I built this portfolio in Rust. It used to run a database and an admin dashboard to publish a handful of projects. Now I edit the project stories alongside the code.",
         story: &[
-            "I measured the two Railway services separately. The database took more memory than the web app, even though the public pages changed only when I published something.",
-            "The Rust server renders the pages when it starts. The browser gets ordinary HTML, and the interactive examples run locally. The landscape and project posters are drawn from code and exported before deployment.",
+            "My old staging app averaged 15.69 MB of memory over an hour. Its database used another 61 MB. All that to serve a few pages that only changed when I published a project.",
+            "Now the server renders the pages once at startup. I draw the landscape and posters in code and export them before deployment. All the interactive examples run in the browser.",
+            "I compared the same hour on consecutive days. With the new app running on its own, average staging memory fell by 96.8%.",
         ],
         stack: "Rust, Axum, Askama, Railway",
         links: &[

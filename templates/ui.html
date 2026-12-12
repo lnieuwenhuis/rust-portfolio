@@ -4,7 +4,14 @@
 
 {% macro email(address) %}
 <div class="address">
-    <a class="inline" href="mailto:{{ address }}">{{ address }}{% call icon("out") %}</a>
+    <a class="inline" href="mailto:{{ address }}">
+        {%- if let Some((name, domain)) = address.split_once('@') -%}
+        <span>{{ name }}@<wbr>{{ domain }}</span>
+        {%- else -%}
+        {{ address }}
+        {%- endif -%}
+        {% call icon("out") -%}
+    </a>
     <button class="copy" data-copy="{{ address }}" aria-label="Copy email address" hidden>
         {% call icon("copy") %}
     </button>

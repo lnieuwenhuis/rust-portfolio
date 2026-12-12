@@ -107,7 +107,10 @@ function setupGallery(section) {
         if (panel.contains(event.target) || active.contains(event.target)) choose(active);
     });
     const linked = () => toggles.find((toggle) => "#" + toggle.id === location.hash);
-    const first = linked() || toggles.find((t) => t.dataset.toggle === "macro-tracker") || toggles[0];
+    const initial = section.querySelector(".feature:not([hidden])");
+    const first =
+        linked() || toggles.find((t) => t.getAttribute("aria-controls") === initial?.id) || toggles[0];
+    if (initial) initial.hidden = true;
     if (first) choose(first, false);
     window.addEventListener("hashchange", () => {
         const target = linked();
@@ -161,6 +164,8 @@ function setupSky(button) {
     const times = ["dusk", "night", "dawn"];
     const sails = frame.querySelector(".sails");
     let index = 0;
+    let turn;
+    motion.addEventListener("change", () => turn?.cancel());
     button.hidden = false;
     button.addEventListener("click", async () => {
         if (button.getAttribute("aria-busy") === "true") return;
@@ -178,8 +183,8 @@ function setupSky(button) {
             "aria-label",
             "Change the sky from " + time + " to " + times[(index + 1) % times.length],
         );
-        if (motion.matches) {
-            sails.animate([{ rotate: "0deg" }, { rotate: "90deg" }], {
+        if (motion.matches && turn?.playState !== "running") {
+            turn = sails.animate([{ rotate: "0deg" }, { rotate: "90deg" }], {
                 duration: 4200,
                 easing: "cubic-bezier(.25,.36,.25,1)",
             });

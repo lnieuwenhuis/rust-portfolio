@@ -1,7 +1,7 @@
 {% import "ui.html" as ui %}
 
 {% macro feature(project) %}
-<section hidden class="feature" id="case-{{ project.slug }}" aria-labelledby="title-{{ project.slug }}" tabindex="-1">
+<section{% if project.slug != "macro-tracker" %} hidden{% endif %} class="feature" id="case-{{ project.slug }}" aria-labelledby="title-{{ project.slug }}" tabindex="-1">
     <div class="copy-block">
         <span class="identity inline">{% call ui::icon(project.slug) %}{{ project.name }}</span>
         <h3 id="title-{{ project.slug }}">{{ project.headline }}</h3>

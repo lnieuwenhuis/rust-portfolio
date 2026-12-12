@@ -335,6 +335,9 @@ nav a::before,
 }
 .choose {
     margin-bottom: 2.55cqw;
+    min-height: 38px;
+    flex-wrap: wrap;
+    gap: 0.6em;
 }
 .views {
     display: flex;
@@ -409,6 +412,10 @@ nav a::before,
 }
 .project[aria-expanded="true"] {
     color: var(--clay);
+}
+.project:not([aria-expanded]) .label .icon,
+.extra:not([aria-expanded]) > .icon {
+    visibility: hidden;
 }
 .project[aria-expanded="true"] .label .icon,
 .extra[aria-expanded="true"] > .icon {
@@ -898,6 +905,7 @@ footer {
     gap: 0.8em;
     color: var(--clay);
     min-width: 0;
+    overflow-wrap: anywhere;
 }
 .address a:hover {
     color: var(--ink);
@@ -941,6 +949,7 @@ dialog {
     box-shadow: 0 1.2em 3.4em #08070673;
     max-height: 90dvh;
     overscroll-behavior: contain;
+    overflow-wrap: anywhere;
 }
 dialog::backdrop {
     background: #100f0dac;
@@ -978,7 +987,7 @@ dialog .address {
     padding-top: 1.2em;
     font-size: clamp(0.83rem, 1.85cqw, 1.1rem);
 }
-@container (max-width: 760px) {
+@container (max-width: 760px) or (width < 47.5rem) {
     .opening,
     .chapter {
         grid-template-columns: 1fr;
@@ -1029,7 +1038,7 @@ dialog .address {
         font-size: 10cqw;
     }
 }
-@container (max-width: 640px) {
+@container (max-width: 640px) or (width < 40rem) {
     .feature {
         grid-template-columns: 1fr;
         margin-top: 6cqw;
@@ -1085,7 +1094,7 @@ dialog .address {
         min-height: 38px;
     }
 }
-@container (max-width: 570px) {
+@container (max-width: 570px) or (width < 29rem) {
     .masthead {
         top: 5.7cqw;
     }
@@ -1243,7 +1252,7 @@ dialog .address {
         gap: 0.55em;
     }
 }
-@container (max-width:355px) {
+@container (max-width: 355px) or (width < 21rem) {
     nav {
         font-size: 0.76rem;
         gap: 3.6cqw;
@@ -1288,6 +1297,77 @@ dialog .address {
     }
     dialog h2 {
         margin-top: 1.15em;
+    }
+}
+@container (width < 19rem) {
+    .masthead {
+        position: relative;
+        inset: auto;
+        padding: 1rem var(--pad) 0;
+        gap: 0.75rem;
+    }
+    .brand {
+        align-self: flex-start;
+    }
+    .brand svg {
+        width: min(1.9em, 14cqw);
+    }
+    nav {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.55rem 0.9rem;
+    }
+    .pill {
+        padding-inline: 0.75em;
+        white-space: nowrap;
+    }
+    .hero {
+        min-height: 0;
+        padding-block: 1.4rem 88cqw;
+    }
+    .hero p {
+        font-size: 0.87rem;
+    }
+    .story {
+        padding-top: 1.4rem;
+    }
+    .pizza,
+    .quiz {
+        flex-direction: column;
+    }
+    .portions,
+    .question {
+        width: 100%;
+    }
+    .portions strong,
+    .story .portions strong {
+        font-size: 1.16em;
+    }
+    .label,
+    .summary,
+    .tree li,
+    .prose,
+    .next,
+    .copy-block {
+        overflow-wrap: anywhere;
+    }
+    .tree li,
+    .next {
+        flex-wrap: wrap;
+    }
+    .posters:not(.list) .project,
+    .posters:not(.list) .feature {
+        grid-column: 1/-1;
+        order: 0;
+    }
+    .times {
+        font-size: min(0.75rem, 4.5cqw);
+    }
+    .sample.valley {
+        min-height: 80cqw;
+    }
+    .copy-result {
+        white-space: normal;
     }
 }
 @media (prefers-reduced-motion: no-preference) {

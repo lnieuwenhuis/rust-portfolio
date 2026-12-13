@@ -25,11 +25,11 @@
         <div class="art">{% include "signal.html" %}</div>
         {% else %}
         {% let painting %}
-        {% if project.slug == "macro-tracker" %}{% let painting = "supper" %}{% else %}{% let painting = "ride" %}{% endif %}
+        {% if project.slug == "macro-tracker" %}{% let painting = "supper" %}{% else %}{% let painting = "ride-ninja-400" %}{% endif %}
         <div class="art">
             <picture>
                 <source media="(max-width: 600px)" srcset="/static/art/{{ painting }}-small.webp">
-                <img src="/static/art/{{ painting }}.webp" width="1672" height="941" fetchpriority="high" alt="">
+                <img src="/static/art/{{ painting }}.webp" width="1672" height="941" fetchpriority="high" alt="{% if project.slug == "motortheorie-a" %}A green Kawasaki Ninja 400 parked on a Dutch dyke at sunset{% endif %}">
             </picture>
         </div>
         {% endif %}

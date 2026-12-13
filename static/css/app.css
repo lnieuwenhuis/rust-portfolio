@@ -1409,6 +1409,12 @@ p.stack {
     .opening img {
         object-position: 89% center;
     }
+    [data-project="motortheorie-a"] .opening img {
+        height: min(66%, 132cqw);
+        bottom: 1.25rem;
+        object-position: 93% center;
+        mask-image: linear-gradient(transparent, black 32%, black 92%, transparent);
+    }
     .opening.valley img {
         object-position: 64% center;
         height: 61%;

@@ -18,6 +18,8 @@ Open `art/index.html` locally in a browser that supports folder selection. Selec
 
 DM Sans and Instrument Serif are self-hosted Latin WOFF2 assets from Fontsource 5.3.1. The original SIL Open Font Licenses are in `static/fonts/`.
 
+The LN mark in `static/favicon.svg` also supplies the bookmark icons. When changing it, export 16, 32 and 48 px sizes into `static/favicon.ico` and an opaque 180 px square on `#151514` into `static/apple-touch-icon.png`.
+
 The site serves the exported files directly. The drawing tools are never served, and a normal build needs no Node installation, browser or image processing service.
 
 Browsers can reuse static files for an hour. Cargo fingerprints the stylesheet and script during the build so new versions take effect with the HTML. Use a new filename if an illustration must change immediately.

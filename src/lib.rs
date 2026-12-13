@@ -12,8 +12,8 @@ use axum::{
 };
 use tower_http::{
     compression::CompressionLayer,
-    services::ServeDir,
-    set_header::{SetResponseHeader, SetResponseHeaderLayer},
+    services::{ServeDir, ServeFile},
+    set_header::SetResponseHeaderLayer,
 };
 
 use config::{CONTACT_EMAIL, Config};
@@ -90,15 +90,20 @@ pub fn app(config: &Config) -> Result<Router> {
     let assets = ServeDir::new("static")
         .with_buf_chunk_size(16 * 1024)
         .append_index_html_on_directories(false);
-    let assets = SetResponseHeader::if_not_present(
-        assets,
-        header::CACHE_CONTROL,
-        |response: &axum::http::Response<_>| {
-            let status = response.status();
-            (status.is_success() || status == StatusCode::NOT_MODIFIED)
-                .then(|| HeaderValue::from_static("public, max-age=3600"))
-        },
-    );
+    let touch_icon = ServeFile::new("static/apple-touch-icon.png");
+    let files = Router::new()
+        .nest_service("/static", assets)
+        .route_service("/favicon.ico", ServeFile::new("static/favicon.ico"))
+        .route_service("/apple-touch-icon.png", touch_icon.clone())
+        .route_service("/apple-touch-icon-precomposed.png", touch_icon)
+        .layer(SetResponseHeaderLayer::if_not_present(
+            header::CACHE_CONTROL,
+            |response: &axum::http::Response<_>| {
+                let status = response.status();
+                (status.is_success() || status == StatusCode::NOT_MODIFIED)
+                    .then(|| HeaderValue::from_static("public, max-age=3600"))
+            },
+        ));
     let health = (
         [(header::CONTENT_TYPE, "application/json")],
         r#"{"status":"ok"}"#,
@@ -114,7 +119,7 @@ pub fn app(config: &Config) -> Result<Router> {
         .route("/health", get(health))
         .route("/robots.txt", get(robots))
         .route("/sitemap.xml", get(xml))
-        .nest_service("/static", assets)
+        .merge(files)
         .fallback((StatusCode::NOT_FOUND, page(NotFound { origin, email })?))
         .layer(CompressionLayer::new())
         .layer(SetResponseHeaderLayer::if_not_present(

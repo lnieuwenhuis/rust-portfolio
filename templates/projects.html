@@ -86,24 +86,48 @@
     </div>
 </div>
 {% else if project.slug == "t3-code" %}
-<div class="sample tree">
-    <img class="wallpaper" src="/static/art/desk.webp" width="752" height="470" alt="" loading="lazy">
+<div class="sample tree" role="group" aria-label="Example thread picker">
+    <svg class="threads" viewBox="0 0 640 400" fill="none" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+            <path id="strand" d="M-50 330C118 325 40 22 230 84S480 490 550 240Q587 76 694 48"/>
+            <g id="bundle">
+                <use href="#strand"/><use href="#strand" y="5"/><use href="#strand" y="10"/>
+                <use href="#strand" y="15"/><use href="#strand" y="20"/><use href="#strand" y="25"/>
+            </g>
+            <linearGradient id="copper">
+                <stop stop-color="#df7a51"/><stop offset=".45" stop-color="#8f5446"/>
+                <stop offset=".8" stop-color="#deb68d"/><stop offset="1" stop-color="#ffa571"/>
+            </linearGradient>
+        </defs>
+        <g stroke="url(#copper)" stroke-width=".9">
+            <use href="#bundle" transform="translate(0 -89) skewY(6)"/>
+            <use href="#bundle" transform="translate(0 -48) skewY(3)"/>
+            <use href="#bundle"/>
+            <use href="#bundle" transform="translate(0 53) skewY(-3)"/>
+            <use href="#bundle" transform="translate(0 110) skewY(-6)"/>
+        </g>
+    </svg>
     <div class="workspace">
-        <div class="windowbar"><span aria-hidden="true"></span>Example workspace</div>
-        <details open>
+        <div class="windowbar">T3 Code <span>Sample threads</span></div>
+        <details name="threads" open>
             <summary>{% call ui::icon("t3-code") %} Portfolio redesign</summary>
             <ul>
-                <li>Review the layout <span>Codex</span></li>
-                <li>Check mobile views <span>OpenCode</span></li>
+                <li><button disabled><span>Review the layout</span> <small>Codex</small></button></li>
+                <li><button disabled><span>Check mobile views</span> <small>OpenCode</small></button></li>
             </ul>
         </details>
-        <details>
+        <details name="threads">
             <summary>{% call ui::icon("t3-code") %} Staging release</summary>
             <ul>
-                <li>Test the routes <span>Codex</span></li>
-                <li>Measure memory <span>OpenCode</span></li>
+                <li><button disabled><span>Test the routes</span> <small>Codex</small></button></li>
+                <li><button disabled><span>Measure memory</span> <small>OpenCode</small></button></li>
             </ul>
         </details>
+        <div class="mention" hidden>
+            <span aria-hidden="true">@</span>
+            <output aria-label="Thread mention">Pick a thread to mention</output>
+            <button aria-label="Clear mention" hidden>×</button>
+        </div>
     </div>
 </div>
 {% endif %}

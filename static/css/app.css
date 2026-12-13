@@ -892,7 +892,7 @@ p.stack {
 .road,
 .quiz picture,
 .art picture,
-.wallpaper,
+.threads,
 .art,
 .art img {
     position: absolute;
@@ -999,17 +999,16 @@ p.stack {
 }
 .tree {
     justify-content: center;
-    background: linear-gradient(130deg, #462e29, #1d1621);
+    background: radial-gradient(ellipse at 30% 90%, #59372e, #2c201e 58%, #1b1819);
 }
-.wallpaper {
-    object-position: center 77%;
-    opacity: 0.52;
+.threads {
+    opacity: 0.72;
 }
 .workspace {
-    margin: 8% 0;
-    width: 79%;
+    margin: 6% 0;
+    width: 74%;
     background: #181716;
-    padding: 0 4cqw 2.4cqw;
+    padding: 0 3.2cqw 2.4cqw;
     border: 1px solid #73604d;
     border-radius: 0.95rem;
     box-shadow: 0 1.4rem 2rem #100d0b60;
@@ -1018,24 +1017,20 @@ p.stack {
 .windowbar {
     display: flex;
     align-items: center;
-    justify-content: center;
-    position: relative;
-    font-size: 0.8em;
-    color: #c7c4bb;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    font-weight: 650;
+    letter-spacing: -0.02em;
     border-bottom: 1px solid #3c3735;
-    margin: 0 -4cqw 1cqw;
-    padding: 1.1em 0;
+    margin: 0 -3.2cqw 0.5cqw;
+    padding: 0.8em 3.2cqw;
 }
 .windowbar span {
-    position: absolute;
-    left: 4cqw;
-    background: #d18466;
-    width: 0.7em;
-    height: 0.7em;
-    border-radius: 50%;
-    box-shadow:
-        1.22em 0 #e1bd7c,
-        2.44em 0 #92ac88;
+    color: #bcb7af;
+    font-size: 0.8em;
+    font-weight: 450;
+    letter-spacing: normal;
 }
 .tree summary {
     display: flex;
@@ -1066,21 +1061,59 @@ p.stack {
     color: var(--clay);
 }
 .tree ul {
+    list-style: none;
     border-left: 1px solid #695345;
-    padding: 0 0 0 1.35em;
-    margin: 0 0 0.65em 0.55em;
+    padding: 0 0 0 0.65em;
+    margin: 0 0 0.25em 0.55em;
 }
-.tree li {
+.tree li button {
+    width: 100%;
+    min-height: 44px;
+    text-align: left;
+    border-radius: 0.35em;
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    gap: 0.45em;
-    padding: 0.35em 0;
+    gap: 0 0.45em;
+    padding: 0.38em 0.55em;
     color: #d4d0c7;
     flex-wrap: wrap;
 }
-.tree li span {
-    color: #caa48c;
+.tree li button:disabled {
+    opacity: 1;
+}
+.tree li button:enabled:hover,
+.tree li button[aria-pressed="true"] {
+    color: #fff3e8;
+    background: #433028;
+}
+.tree small {
+    color: #e6bca2;
+}
+.mention {
+    margin-top: 0.5em;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding-left: 0.8em;
+    min-height: 46px;
+    background: #24211f;
+    border: 1px solid #b87e5e;
+    border-radius: 0.58em;
+    color: #d2ccc2;
+}
+.mention span {
+    color: #f0ad84;
+}
+.mention output {
     font-size: 0.93em;
+    overflow-wrap: anywhere;
+}
+.mention button {
+    margin-left: auto;
+    min-width: 44px;
+    height: 44px;
+    font-size: 1.45em;
 }
 @container (width < 32rem) {
     .pie {
@@ -1136,9 +1169,6 @@ p.stack {
     }
 }
 @container (width < 21rem) {
-    .windowbar span {
-        display: none;
-    }
     .pie {
         width: 44%;
     }
@@ -1303,6 +1333,43 @@ p.stack {
     margin-top: 2em;
     line-height: 1.55;
     color: #beb7aa;
+}
+.change {
+    margin: 0;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    overflow-wrap: anywhere;
+    font-size: clamp(0.9rem, 1.36cqw, 1.1rem);
+}
+.change > * {
+    padding: 1.05em 1.35em;
+}
+.change span {
+    display: block;
+    margin-bottom: 0.35em;
+    font-weight: 600;
+}
+.change code {
+    font:
+        0.94em/1.6 ui-monospace,
+        "SFMono-Regular",
+        Consolas,
+        monospace;
+}
+.change .removed {
+    background: #352420;
+    color: #f2bfa9;
+}
+.change .added {
+    background: #202f26;
+    color: #c1e0c3;
+}
+.change a {
+    color: var(--clay);
+}
+.change a:hover {
+    color: var(--ink);
 }
 .story .next {
     border-top: 1px solid var(--line);
@@ -1553,7 +1620,7 @@ dialog .address {
         justify-content: flex-end;
         gap: 0.55rem 0.9rem;
     }
-    .pill {
+    nav .pill {
         padding-inline: 0.75em;
         white-space: nowrap;
     }
@@ -1567,13 +1634,11 @@ dialog .address {
     .story {
         padding-top: 1.4rem;
     }
-    .tree li,
     .prose,
     .next,
     .copy-block {
         overflow-wrap: anywhere;
     }
-    .tree li,
     .next {
         flex-wrap: wrap;
     }

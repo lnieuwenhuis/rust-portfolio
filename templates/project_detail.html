@@ -56,6 +56,13 @@
             <div class="scale rebuilt" aria-hidden="true"></div>
             <p>Railway measured every 30 seconds from 20:30 to 21:30 CET on 11 and 12 December 2026. Each hour includes 120 samples.</p>
         </figure>
+        {% else if project.slug == "t3-code" %}
+        <figure class="change">
+            <figcaption class="inline">{% call ui::icon("t3-code") %} composerContext.ts</figcaption>
+            <div class="removed"><span>Before</span><code>ComposerContextId.make(<wbr>`thread_${ref.threadId}`)</code></div>
+            <div class="added"><span>After</span><code>toKindScopedComposerContextId(<wbr>"thread", ref.threadId)</code></div>
+            <a class="inline" href="https://github.com/pingdotgg/t3code/pull/15841/files">View the full change {% call ui::icon("out") %}</a>
+        </figure>
         {% endif %}
     </div>
     <a class="next" href="/projects/{{ next.slug }}">

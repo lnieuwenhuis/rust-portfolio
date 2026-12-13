@@ -369,12 +369,39 @@ function setupQuestion(sample) {
     });
 }
 
+function setupMentions(tree) {
+    const composer = tree.querySelector(".mention");
+    const output = composer.querySelector("output");
+    const clear = composer.querySelector("button");
+    const options = tree.querySelectorAll("li button");
+    let selected;
+    function choose(option) {
+        selected?.setAttribute("aria-pressed", "false");
+        selected = option;
+        selected?.setAttribute("aria-pressed", "true");
+        output.value = selected ? selected.querySelector("span").textContent : output.defaultValue;
+        clear.hidden = !selected;
+    }
+    for (const option of options) {
+        option.disabled = false;
+        option.setAttribute("aria-pressed", "false");
+        option.addEventListener("click", () => choose(option === selected ? null : option));
+    }
+    clear.addEventListener("click", () => {
+        const group = selected.closest("details");
+        (group.open ? selected : group.querySelector("summary")).focus({ preventScroll: true });
+        choose(null);
+    });
+    composer.hidden = false;
+}
+
 setupDialogs();
 document.querySelectorAll("[data-copy]").forEach(setupCopy);
 document.querySelectorAll(".work").forEach(setupHome);
 document.querySelectorAll(".valley").forEach(setupValley);
 document.querySelectorAll(".pizza").forEach(setupPizza);
 document.querySelectorAll(".quiz").forEach(setupQuestion);
+document.querySelectorAll(".tree").forEach(setupMentions);
 // Wait for one styled frame so a late stylesheet can't animate from browser defaults.
 requestAnimationFrame(() =>
     requestAnimationFrame(() => document.documentElement.classList.add("interactive")),

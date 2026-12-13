@@ -60,17 +60,17 @@ pub const PROJECTS: &[Project] = &[
         slug: "t3-code",
         name: "T3 Code",
         summary: "Open-source contributions",
-        headline: "Following a task across tools",
-        introduction: "I use T3 Code on Windows and macOS. In my fork I can follow a task across coding tools. Upstream, I fixed a mobile crash when mentioning an agent’s thread.",
+        headline: "Why a mention crashed the app",
+        introduction: "I use T3 Code on Windows and macOS. My fork groups work from different coding tools under one task. I also fixed a crash in the mobile thread picker.",
         story: &[
-            "A task can start in one coding tool and hand some of its work to another. If the second tool opens a separate session, I have to search through terminals to piece the work back together.",
-            "In my fork, OpenCode sessions appear under the task that started them. I can expand the parent to see the smaller jobs, then fold them away when I’m done.",
-            "I also contribute upstream. On mobile, mentioning a thread started by an agent could crash the app. I traced it to how the phone built the mention’s identifier and moved the web app’s working logic into shared code.",
+            "In my fork I can expand a task to see the OpenCode sessions it started. The example above lets you pick one of those threads to mention in a message.",
+            "On mobile, picking a thread started by an agent could close the whole app. Its identifier contained characters like colons that the message composer couldn’t accept.",
+            "The web app already handled those identifiers. I moved its logic into shared code so both clients use the same rule, and added a test that reproduces the original failure.",
         ],
         stack: "Developer tools, Windows and macOS",
         links: &[
             (
-                "Mobile fix",
+                "Merged fix #15841",
                 "https://github.com/pingdotgg/t3code/pull/15841",
             ),
             (

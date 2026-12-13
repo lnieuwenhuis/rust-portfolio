@@ -5,7 +5,6 @@ const cards = [
   ["motortheorie-a", "MotorTheorie", "A", "country-road"],
   ["echoes-of-aether", "Echoes of", "Aether", "valley-dusk"],
   ["t3-code", "T3", "Code", "polder-night"],
-  ["rust-portfolio", "Rust", "Portfolio", "polder-dusk"],
 ];
 
 function paintCard([slug, first, last], image) {

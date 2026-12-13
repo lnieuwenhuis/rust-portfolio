@@ -1,0 +1,36 @@
+<svg class="signal" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none">
+    <defs>
+        <linearGradient id="wire">
+            <stop stop-color="#aa5473" stop-opacity="0"/>
+            <stop offset=".33" stop-color="#d76749"/>
+            <stop offset=".61" stop-color="#ff9d67"/>
+            <stop offset=".72" stop-color="#ffefba"/>
+            <stop offset="1" stop-color="#dc637b"/>
+        </linearGradient>
+        <radialGradient id="pulse">
+            <stop stop-color="#fff5c3"/>
+            <stop offset=".06" stop-color="#ffbe67" stop-opacity=".85"/>
+            <stop offset=".27" stop-color="#ff6728" stop-opacity=".32"/>
+            <stop offset="1" stop-color="#fe5d3d" stop-opacity="0"/>
+        </radialGradient>
+        <path id="fiber" d="M-500 640 C220 400 410 1290 816 550 S1040 450 1200 450 S1440 -70 1880 230"/>
+        <g id="ribbon">
+            {% for i in 0..14 %}
+            <use href="#fiber" transform="rotate({{ i }} 1200 450)"/>
+            {% endfor %}
+        </g>
+    </defs>
+    <g class="filaments" stroke="url(#wire)" stroke-width="1.15">
+        <use href="#ribbon" transform="rotate(-27 1200 450)" opacity=".48"/>
+        <use href="#ribbon" transform="rotate(-13 1200 450)" opacity=".8"/>
+        <use href="#ribbon"/>
+        <use href="#ribbon" transform="rotate(14 1200 450)" opacity=".65"/>
+        <use href="#ribbon" transform="rotate(28 1200 450)" opacity=".35"/>
+    </g>
+    <g class="spark" fill="url(#pulse)">
+        <circle cx="1200" cy="450" r="152"/>
+        <ellipse cx="1200" cy="450" rx="480" ry="3"/>
+        <ellipse cx="1200" cy="450" rx="3" ry="96"/>
+    </g>
+    <circle cx="1200" cy="450" r="5" fill="#fff9cd"/>
+</svg>

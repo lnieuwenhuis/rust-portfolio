@@ -11,7 +11,7 @@
         </picture>
     </div>
     <h1 id="name">Lars <em>Nieuwenhuis</em></h1>
-    <p>Full-stack developer based in the Netherlands.</p>
+    <p>A Dutch developer who loves building things.</p>
     <a class="explore inline" href="#projects">Explore my work {% call ui::icon("down") %}</a>
     <div class="sky" role="group" aria-label="Landscape lighting" hidden>
         <button data-sky="dawn" aria-label="Dawn" title="Dawn" aria-pressed="false">{% call ui::icon("dawn") %}</button>
@@ -29,7 +29,6 @@
         </div>
     </div>
     {% for project in projects %}
-    {% if project.slug != "rust-portfolio" %}
     <article class="feature" id="{{ project.slug }}" aria-labelledby="title-{{ project.slug }}">
         <div class="copy-block">
             <span class="identity inline">{% call ui::icon(project.slug) %}{{ project.summary }}</span>
@@ -39,15 +38,14 @@
             <p>{{ project.introduction }}</p>
             <p class="stack">{{ project.stack }}</p>
             <div class="actions">
-                <a class="read inline" href="/projects/{{ project.slug }}" aria-label="Read the story of {{ project.name }}">Read the story {% call ui::icon("arrow") %}</a>
+                <a class="read inline" href="/projects/{{ project.slug }}" aria-label="Explore project, {{ project.name }}">Explore project {% call ui::icon("arrow") %}</a>
                 {% if let Some((label, url)) = project.links.first() %}
                 <a class="inline" href="{{ url }}">{{ label }} {% call ui::icon("out") %}</a>
                 {% endif %}
             </div>
         </div>
-        {% call work::demo(project, "dusk") %}
+        {% call work::demo(project) %}
     </article>
-    {% endif %}
     {% endfor %}
 </section>
 </div>

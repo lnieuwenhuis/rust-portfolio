@@ -3,7 +3,6 @@
 {% import "projects.html" as work %}
 
 {% block title %}{{ project.name }} | Lars Nieuwenhuis{% endblock %}
-{% block preload %}<link rel="preload" href="/static/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>{% endblock %}
 {% block description %}{{ project.introduction }}{% endblock %}
 {% block canonical %}<link rel="canonical" href="{{ origin }}/projects/{{ project.slug }}">{% endblock %}
 {% block social_title %}{{ project.name }} | Lars Nieuwenhuis{% endblock %}
@@ -12,63 +11,59 @@
 {% block card_description %}{{ project.name }} by Lars Nieuwenhuis. {{ project.summary }}.{% endblock %}
 
 {% block content %}
-<div class="inside">
-<article class="story">
-    <a class="back inline" href="/#{% if project.slug == "rust-portfolio" %}projects{% else %}{{ project.slug }}{% endif %}">{% call ui::icon("arrow") %} Selected work</a>
-    <div class="opening">
-        <div class="lead">
-            <span class="identity inline">{% call ui::icon(project.slug) %}{{ project.summary }}</span>
-            <h1>{{ project.name }}</h1>
-            <p>{{ project.introduction }}</p>
-            <p class="stack">{{ project.stack }}</p>
-            {% if !project.links.is_empty() %}
-            <div class="links">
-                {% for (label, url) in project.links %}
-                <a class="inline{% if loop.first %} pill{% endif %}" href="{{ url }}">
-                    {{ label }}
-                    {% if url.starts_with("https://") %}{% call ui::icon("out") %}{% else %}{% call ui::icon("arrow") %}{% endif %}
-                </a>
-                {% endfor %}
-            </div>
-            {% endif %}
+<article class="story" data-project="{{ project.slug }}">
+    <header class="opening{% if project.slug == "echoes-of-aether" %} valley{% endif %}">
+        {% if project.slug == "echoes-of-aether" %}
+        <div class="art">
+            <picture>
+                <source media="(max-width: 700px)" srcset="/static/art/valley-night.webp">
+                <img src="/static/art/vale-night.webp" width="1585" height="992" fetchpriority="high" alt="An illustrated castle in the valley at night">
+            </picture>
         </div>
-        {% if project.slug != "rust-portfolio" %}
-        {% call work::demo(project, "night") %}
-        {% else %}
-        <div class="landscape" aria-hidden="true">
-            <img src="/static/art/polder-dusk.webp" width="1860" height="846" alt="">
-        </div>
-        {% endif %}
-    </div>
-    <div class="chapter">
-        <div class="prose">
-            <h2>{{ project.headline }}</h2>
-            {% for paragraph in project.story %}
-            <p>{{ paragraph }}</p>
-            {% endfor %}
-        </div>
-        {% if project.slug == "rust-portfolio" %}
-        <figure class="sample memory" aria-labelledby="memory-title">
-            <figcaption id="memory-title">Average staging memory</figcaption>
-            <div class="reading">With the editor <strong>76.69 MB</strong></div>
-            <div class="scale previous" aria-hidden="true"></div>
-            <div class="reading">After the rebuild <strong>2.45 MB</strong></div>
-            <div class="scale rebuilt" aria-hidden="true"></div>
-            <p>Railway measured every 30 seconds from 20:30 to 21:30 CET on 11 and 12 December 2026. Each hour includes 120 samples.</p>
-        </figure>
+        {% call work::times("night") %}
         {% else if project.slug == "t3-code" %}
-        <figure class="change">
-            <figcaption class="inline">{% call ui::icon("t3-code") %} composerContext.ts</figcaption>
-            <div class="removed"><span>Before</span><code>ComposerContextId.make(<wbr>`thread_${ref.threadId}`)</code></div>
-            <div class="added"><span>After</span><code>toKindScopedComposerContextId(<wbr>"thread", ref.threadId)</code></div>
-            <a class="inline" href="https://github.com/pingdotgg/t3code/pull/15841/files">View the full change {% call ui::icon("out") %}</a>
-        </figure>
+        <div class="art">{% include "signal.html" %}</div>
+        {% else %}
+        {% let painting %}
+        {% if project.slug == "macro-tracker" %}{% let painting = "supper" %}{% else %}{% let painting = "ride" %}{% endif %}
+        <div class="art">
+            <picture>
+                <source media="(max-width: 600px)" srcset="/static/art/{{ painting }}-small.webp">
+                <img src="/static/art/{{ painting }}.webp" width="1672" height="941" fetchpriority="high" alt="">
+            </picture>
+        </div>
         {% endif %}
+        <div class="lead">
+            <a class="back inline" href="/#{{ project.slug }}">{% call ui::icon("arrow") %} Selected work</a>
+            {% let (first, rest) = project.title_parts() %}
+            <h1>{{ first }} <em>{{ rest }}</em></h1>
+            <p>{{ project.lead }}</p>
+        </div>
+        <a class="discover inline" href="#project">{{ project.action }} {% call ui::icon("down") %}</a>
+    </header>
+    <div class="inside">
+        <section class="chapter" id="project" aria-labelledby="headline">
+            <div class="prose">
+                <span class="identity inline">{% call ui::icon(project.slug) %}{{ project.summary }}</span>
+                <h2 id="headline">{{ project.headline }}</h2>
+                <p>{{ project.story }}</p>
+                <p class="stack">{{ project.stack }}{% if project.slug == "echoes-of-aether" %} · Concept artwork{% endif %}</p>
+                {% if !project.links.is_empty() %}
+                <div class="actions">
+                    {% for (label, url) in project.links %}
+                    <a class="inline{% if loop.first %} pill{% endif %}" href="{{ url }}">{{ label }} {% call ui::icon("out") %}</a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% if project.slug != "echoes-of-aether" %}
+            {% call work::demo(project) %}
+            {% endif %}
+        </section>
+        <a class="next" href="/projects/{{ next.slug }}">
+            <span>Next project</span>
+            <span class="inline">{{ next.name }} {% call ui::icon("arrow") %}</span>
+        </a>
     </div>
-    <a class="next" href="/projects/{{ next.slug }}">
-        <span>Next project</span>
-        <span class="inline">{{ next.name }} {% call ui::icon("arrow") %}</span>
-    </a>
 </article>
-</div>
 {% endblock %}

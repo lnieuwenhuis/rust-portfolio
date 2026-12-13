@@ -95,12 +95,12 @@ function illustration(frame) {
     warning.className = "art-error";
     let timer;
     let latest = 0;
-    return async (url, alternative, alt) => {
+    return async (alternative, alt, url) => {
         const id = ++latest;
         const next = current.cloneNode(false);
         const image = document.createElement("img");
         const source = current.querySelector("source").cloneNode(false);
-        source.srcset = url + alternative + ".webp";
+        source.srcset = alternative + ".webp";
         image.className = current.querySelector("img").className;
         next.append(source, image);
         next.hidden = true;
@@ -147,7 +147,7 @@ function setupSky(controls) {
         if (button === active && !pending) return;
         const time = button.dataset.sky;
         const src = "/static/art/polder-" + time;
-        const request = paint(src, "-portrait", "");
+        const request = paint(src + "-portrait", "", src);
         pending = request;
         const ready = await request;
         if (request !== pending) return;
@@ -200,21 +200,80 @@ function setupHome(section) {
 function setupValley(valley) {
     const paint = illustration(valley.querySelector(".art"));
     const choices = valley.querySelector(".times");
+    const panoramic = valley.classList.contains("opening");
+    let manual = false;
+    let pending;
+    async function show(time) {
+        if (!pending && choices.querySelector('[aria-pressed="true"]').dataset.time === time) return;
+        const request = paint(
+            "/static/art/valley-" + time + (panoramic ? "" : "-small"),
+            "An illustrated castle in the valley at " + time,
+            "/static/art/" + (panoramic ? "vale-" : "valley-") + time,
+        );
+        pending = request;
+        const ready = await request;
+        if (pending !== request) return;
+        pending = null;
+        if (!ready) return;
+        for (const option of choices.children)
+            option.setAttribute("aria-pressed", String(option.dataset.time === time));
+    }
     choices.hidden = false;
     for (const button of choices.children) {
-        button.addEventListener("click", async () => {
-            const time = button.dataset.time;
-
-            const ready = await paint(
-                "/static/art/valley-" + time,
-                "-small",
-                "An illustrated castle in the valley at " + time,
-            );
-            if (!ready) return;
-            for (const option of choices.children)
-                option.setAttribute("aria-pressed", String(option === button));
+        button.addEventListener("click", () => {
+            manual = true;
+            show(button.dataset.time);
         });
     }
+    let automatic = "night";
+    return (progress) => {
+        const time = progress > 0.16 ? "dawn" : "night";
+        if (manual || time === automatic) return;
+        automatic = time;
+        show(time);
+    };
+}
+
+function setupOpening(opening) {
+    const art = opening.querySelector(".art");
+    // Continue the painting behind the title using the same decoded mobile source.
+    function texture(image) {
+        if (image.parentElement && image.currentSrc)
+            image.parentElement.style.setProperty("--texture", 'url("' + image.currentSrc + '")');
+    }
+    art.addEventListener("load", (event) => texture(event.target), true);
+    const image = art.querySelector("img");
+    if (image?.complete) texture(image);
+    const threads = art.querySelector(".filaments");
+    const light = opening.classList.contains("valley") ? setupValley(opening) : null;
+    let frame;
+    function draw() {
+        frame = null;
+        const { top, height } = opening.getBoundingClientRect();
+        const progress = Math.max(0, Math.min(1, -top / height));
+        art.style.transform = "scale(" + (1 + progress * 0.12) + ")";
+        threads?.style.setProperty("--drift", progress * 18 + "deg");
+        light?.(progress);
+    }
+    function schedule() {
+        if (!frame) frame = requestAnimationFrame(draw);
+    }
+    function sync() {
+        if (motion.matches) {
+            addEventListener("scroll", schedule, { passive: true });
+            addEventListener("resize", schedule);
+            schedule();
+        } else {
+            removeEventListener("scroll", schedule);
+            removeEventListener("resize", schedule);
+            cancelAnimationFrame(frame);
+            frame = null;
+            art.style.removeProperty("transform");
+            threads?.style.removeProperty("--drift");
+        }
+    }
+    motion.addEventListener("change", sync);
+    sync();
 }
 
 // The pie texture is shared across all cuts. Only the chosen wedge moves.
@@ -398,7 +457,8 @@ function setupMentions(tree) {
 setupDialogs();
 document.querySelectorAll("[data-copy]").forEach(setupCopy);
 document.querySelectorAll(".work").forEach(setupHome);
-document.querySelectorAll(".valley").forEach(setupValley);
+document.querySelectorAll(".sample.valley").forEach(setupValley);
+document.querySelectorAll(".opening").forEach(setupOpening);
 document.querySelectorAll(".pizza").forEach(setupPizza);
 document.querySelectorAll(".quiz").forEach(setupQuestion);
 document.querySelectorAll(".tree").forEach(setupMentions);

@@ -7,7 +7,7 @@ use axum::{
     Router,
     body::Bytes,
     http::{HeaderName, HeaderValue, StatusCode, header},
-    response::Html,
+    response::{Html, Redirect},
     routing::get,
 };
 use tower_http::{
@@ -116,6 +116,7 @@ pub fn app(config: &Config) -> Result<Router> {
         "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'",
     );
     let mut router = site
+        .route("/projects/rust-portfolio", get(Redirect::permanent("/")))
         .route("/health", get(health))
         .route("/robots.txt", get(robots))
         .route("/sitemap.xml", get(xml))

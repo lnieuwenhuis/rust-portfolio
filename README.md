@@ -8,11 +8,11 @@ Use the Rust toolchain pinned in `rust-toolchain.toml`. From the repository root
 
 ## Edit content
 
-Edit the ordered project entries in `src/projects.rs`. Each slug supplies its own page at `/projects/{slug}` and an entry in `/sitemap.xml`. Keep published slugs stable. Only add links and details cleared for publication. The contact address lives in `src/config.rs`.
+Edit the ordered project entries in `src/projects.rs`. Each slug supplies its own page at `/projects/{slug}` and an entry in `/sitemap.xml`. Keep published slugs stable. The retired Rust portfolio URL redirects home and the footer links to its source. Only add links and details cleared for publication. The contact address lives in `src/config.rs`.
 
 ## Artwork
 
-The WebP illustrations in `static/art/` include separate wide and portrait paintings for each sky. Keep framing consistent within each set so switching the lighting preserves the horizon. The road and valley use two export sizes. The portion calculator clips a transparent square pizza illustration into slices in the browser. The fantasy valley is concept artwork.
+The WebP illustrations in `static/art/` include separate wide and portrait paintings for each sky. Keep framing consistent within each set so switching the lighting preserves the horizon. The project headers use the supper, ride and vale paintings. The smaller valley images are for the homepage demo. Keep each lighting set aligned for the crossfade. The portion calculator clips a transparent square pizza illustration into slices in the browser. The fantasy valley is concept artwork.
 
 Open `art/index.html` locally in a browser that supports folder selection. Select this checkout’s `static` directory. Save each affected preview to `static/art/` under the suggested name. The generator reads the local paintings and fonts and produces 1200 × 630 JPEGs. It makes no network requests.
 

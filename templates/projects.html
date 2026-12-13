@@ -1,6 +1,6 @@
 {% import "ui.html" as ui %}
 
-{% macro demo(project, time) %}
+{% macro demo(project) %}
 {% if project.slug == "macro-tracker" %}
 <div class="sample pizza" role="group" aria-label="Recipe portion calculator" data-kcal="1440">
     <div class="pie">
@@ -75,15 +75,11 @@
 <div class="sample valley">
     <div class="art">
         <picture>
-            <source media="(max-width: 470px), (max-resolution: 1dppx)" srcset="/static/art/valley-{{ time }}-small.webp">
-            <img src="/static/art/valley-{{ time }}.webp" width="1104" height="690" loading="lazy" alt="An illustrated castle in the valley at {{ time }}">
+            <source media="(max-width: 470px), (max-resolution: 1dppx)" srcset="/static/art/valley-dusk-small.webp">
+            <img src="/static/art/valley-dusk.webp" width="1104" height="690" loading="lazy" alt="An illustrated castle in the valley at dusk">
         </picture>
     </div>
-    <div class="times" role="group" aria-label="Time of day" hidden>
-        <button data-time="dawn" aria-pressed="false">Dawn</button>
-        <button data-time="dusk" aria-pressed="{{ time == "dusk" }}">Dusk</button>
-        <button data-time="night" aria-pressed="{{ time == "night" }}">Night</button>
-    </div>
+    {% call times("dusk") %}
 </div>
 {% else if project.slug == "t3-code" %}
 <div class="sample tree" role="group" aria-label="Example thread picker">
@@ -131,4 +127,12 @@
     </div>
 </div>
 {% endif %}
+{% endmacro %}
+
+{% macro times(time) %}
+    <div class="times" role="group" aria-label="Time of day" hidden>
+        <button data-time="dawn" aria-pressed="false">Dawn</button>
+        <button data-time="dusk" aria-pressed="{{ time == "dusk" }}">Dusk</button>
+        <button data-time="night" aria-pressed="{{ time == "night" }}">Night</button>
+    </div>
 {% endmacro %}

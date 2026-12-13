@@ -3,6 +3,7 @@
 {% import "projects.html" as work %}
 
 {% block title %}{{ project.name }} | Lars Nieuwenhuis{% endblock %}
+{% block preload %}<link rel="preload" href="/static/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>{% endblock %}
 {% block description %}{{ project.introduction }}{% endblock %}
 {% block canonical %}<link rel="canonical" href="{{ origin }}/projects/{{ project.slug }}">{% endblock %}
 {% block social_title %}{{ project.name }} | Lars Nieuwenhuis{% endblock %}
@@ -11,6 +12,7 @@
 {% block card_description %}{{ project.name }} by Lars Nieuwenhuis. {{ project.summary }}.{% endblock %}
 
 {% block content %}
+<div class="inside">
 <article class="story">
     <a class="back inline" href="/#{% if project.slug == "rust-portfolio" %}projects{% else %}{{ project.slug }}{% endif %}">{% call ui::icon("arrow") %} Selected work</a>
     <div class="opening">
@@ -38,8 +40,7 @@
         {% call work::demo(project, true) %}
         {% else %}
         <div class="landscape" aria-hidden="true">
-            <img src="/static/art/lowlands-dusk.webp" width="1920" height="1040" alt="">
-            <img class="sails" src="/static/art/sails.svg" width="256" height="256" alt="">
+            <img src="/static/art/polder-dusk.webp" width="1860" height="846" alt="">
         </div>
         {% endif %}
     </div>
@@ -68,4 +69,5 @@
         <span class="inline">{{ next.name }} {% call ui::icon("arrow") %}</span>
     </a>
 </article>
+</div>
 {% endblock %}

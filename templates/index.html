@@ -5,21 +5,24 @@
 {% block content %}
 <section class="hero" aria-labelledby="name">
     <div class="landscape" aria-hidden="true">
-        <img class="setting" src="/static/art/lowlands-dusk.webp" width="1920" height="1040" fetchpriority="high"
-             srcset="/static/art/lowlands-dusk-small.webp 960w, /static/art/lowlands-dusk.webp 1920w"
-             sizes="(max-width: 570px) 166vw, (max-width: 1440px) 100vw, 1440px" alt="">
-        <img class="sails" src="/static/art/sails.svg" width="256" height="256" alt="">
+        <picture>
+            <source media="(max-width: 700px)" srcset="/static/art/polder-dusk-portrait.webp">
+            <img class="setting" src="/static/art/polder-dusk.webp" width="1860" height="846" fetchpriority="high" alt="">
+        </picture>
     </div>
-    <h1 id="name">Lars<br>Nieuwenhuis</h1>
-    <p>Full-stack developer in the Netherlands.<br>I build web apps and developer tools.</p>
+    <h1 id="name">Lars <em>Nieuwenhuis</em></h1>
+    <p>Full-stack developer based in the Netherlands.</p>
     <a class="explore inline" href="#projects">Explore my work {% call ui::icon("down") %}</a>
-    <button class="sky inline" aria-label="Change the sky from dusk to night" hidden>
-        {% call ui::icon("dusk") %}<span>Dusk</span>
-    </button>
+    <div class="sky" role="group" aria-label="Landscape lighting" hidden>
+        <button data-sky="dawn" aria-label="Dawn" title="Dawn" aria-pressed="false">{% call ui::icon("dawn") %}</button>
+        <button data-sky="dusk" aria-label="Dusk" title="Dusk" aria-pressed="true">{% call ui::icon("dusk") %}</button>
+        <button data-sky="night" aria-label="Night" title="Night" aria-pressed="false">{% call ui::icon("night") %}</button>
+    </div>
 </section>
+<div class="inside">
 <section class="work" id="projects" aria-labelledby="work-title">
     <div class="choose">
-        <h2 id="work-title">Selected work</h2>
+        <h2 id="work-title">Selected <em>work</em></h2>
         <div class="views" role="group" aria-label="Project layout" hidden>
             <button aria-pressed="true" data-layout="gallery">{% call ui::icon("grid") %}Gallery</button>
             <button aria-pressed="false" data-layout="list">{% call ui::icon("list") %}List</button>
@@ -50,4 +53,5 @@
     {% endif %}
     {% endfor %}
 </section>
+</div>
 {% endblock %}

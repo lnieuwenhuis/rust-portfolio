@@ -5,10 +5,12 @@
 {% block content %}
 <section class="hero lost">
     <div class="landscape" aria-hidden="true">
-        <img src="/static/art/lowlands-night.webp" width="1920" height="1040" alt="">
-        <img class="sails" src="/static/art/sails.svg" width="256" height="256" alt="">
+        <picture>
+            <source media="(max-width: 700px)" srcset="/static/art/polder-night-portrait.webp">
+            <img class="setting" src="/static/art/polder-night.webp" width="1860" height="846" alt="">
+        </picture>
     </div>
-    <h1>Page<br>not found</h1>
+    <h1>Page <em>not found</em></h1>
     <p>There’s nothing at this address.</p>
     <a class="explore inline" href="/#projects">Explore my work {% call ui::icon("arrow") %}</a>
 </section>

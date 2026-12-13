@@ -157,16 +157,25 @@ function illustration(frame, selector) {
     warning.className = "art-error";
     let timer;
     let latest = 0;
-    return async (url, alt, small) => {
+    return async (url, alt, portrait) => {
         const id = ++latest;
         const next = current.cloneNode(false);
-        next.loading = "eager";
-        if (small) next.srcset = small + " 960w, " + url + " 1920w";
-        next.src = url;
-        next.alt = alt;
+        const image = portrait ? document.createElement("img") : next;
+        if (portrait) {
+            const source = current.querySelector("source").cloneNode(false);
+            source.srcset = portrait;
+            image.className = "setting";
+            next.append(source, image);
+            next.hidden = true;
+            current.after(next);
+        }
+        image.loading = "eager";
+        image.src = url;
+        image.alt = alt;
         try {
-            await next.decode();
+            await image.decode();
         } catch {
+            next.remove();
             if (id === latest) {
                 clearTimeout(timer);
                 area.append(warning);
@@ -175,12 +184,16 @@ function illustration(frame, selector) {
             }
             return false;
         }
-        if (id !== latest) return false;
+        if (id !== latest) {
+            next.remove();
+            return false;
+        }
         warning.remove();
         next.classList.add("incoming");
-        current.after(next);
+        if (portrait) next.hidden = false;
+        else current.after(next);
         const previous = current;
-        previous.alt = "";
+        if (!portrait) previous.alt = "";
         current = next;
         const animations = next.getAnimations();
         Promise.allSettled(animations.map((a) => a.finished)).then(() => previous.remove());
@@ -188,42 +201,29 @@ function illustration(frame, selector) {
     };
 }
 
-function setupSky(button) {
+function setupSky(controls) {
     const frame = document.querySelector(".landscape");
-    const paint = illustration(frame, ".setting");
-    const times = ["dusk", "night", "dawn"];
-    const sails = frame.querySelector(".sails");
-    let index = 0;
-    let turn;
-    motion.addEventListener("change", () => turn?.cancel());
-    button.hidden = false;
-    async function setSky(next, remember) {
-        if (button.getAttribute("aria-busy") === "true") return;
-        button.setAttribute("aria-busy", "true");
-        const time = times[next];
-        const src = "/static/art/lowlands-" + time;
-        const ready = await paint(src + ".webp", "", src + "-small.webp");
-        button.removeAttribute("aria-busy");
+    const paint = illustration(frame, "picture");
+    const buttons = [...controls.querySelectorAll("button")];
+    controls.hidden = false;
+    async function setSky(button) {
+        const time = button.dataset.sky;
+        const src = "/static/art/polder-" + time;
+        const ready = await paint(src + ".webp", "", src + "-portrait.webp");
         if (!ready) return;
-        index = next;
-        button.querySelector("span").textContent = time[0].toUpperCase() + time.slice(1);
-        button.querySelector("use").setAttribute("href", "/static/icons.svg#" + time);
-        button.setAttribute(
-            "aria-label",
-            "Change the sky from " + time + " to " + times[(index + 1) % times.length],
-        );
-        if (!remember) return;
+        document.documentElement.dataset.sky = time;
+        document.querySelector('meta[name="theme-color"]').content = {
+            dawn: "#a7ceee",
+            dusk: "#141113",
+            night: "#080817",
+        }[time];
+        for (const option of buttons) option.setAttribute("aria-pressed", String(option === button));
         history.replaceState({ ...history.state, sky: time }, "");
-        if (motion.matches && turn?.playState !== "running") {
-            turn = sails.animate([{ rotate: "0deg" }, { rotate: "90deg" }], {
-                duration: 4200,
-                easing: "cubic-bezier(.25,.36,.25,1)",
-            });
-        }
     }
-    const saved = times.indexOf(history.state?.sky);
-    if (saved > 0) setSky(saved, false);
-    button.addEventListener("click", () => setSky((index + 1) % times.length, true));
+    for (const button of buttons) {
+        button.addEventListener("click", () => setSky(button));
+        if (button.dataset.sky === history.state?.sky && history.state.sky !== "dusk") setSky(button);
+    }
 }
 
 function setupValley(valley) {

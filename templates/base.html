@@ -6,7 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Lars Nieuwenhuis | Full-stack developer{% endblock %}</title>
     <meta name="description" content="{% block description %}I’m Lars, a full-stack developer in the Netherlands. Explore my web apps, developer tools and a fantasy RPG in progress.{% endblock %}">
-    <meta name="theme-color" content="#151514">
+    <meta name="theme-color" content="#141113">
+    <link rel="preload" href="/static/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    {% block preload %}<link rel="preload" href="/static/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>{% endblock %}
     {% block canonical %}<link rel="canonical" href="{{ origin }}/">{% endblock %}
     <meta property="og:type" content="website">
     <meta property="og:title" content="{% block social_title %}Lars Nieuwenhuis | Full-stack developer{% endblock %}">
@@ -57,11 +59,13 @@
         <p>If you’d like to work together or ask about a project, email me.</p>
         {% call ui::email(email) %}
     </dialog>
+    <div class="inside">
     <footer id="contact">
         {% call ui::email(email) %}
         <a class="built" href="/projects/rust-portfolio">Built in Rust</a>
         <a class="inline top" href="#top">Back to top {% call ui::icon("down") %}</a>
     </footer>
+    </div>
 </div>
 </body>
 </html>

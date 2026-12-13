@@ -92,7 +92,7 @@ pub const PROJECTS: &[Project] = &[
         introduction: "I built this portfolio in Rust. It used to run a database and an admin dashboard to publish a handful of projects. Now I edit the project stories alongside the code.",
         story: &[
             "My old staging app averaged 15.69 MB of memory over an hour. Its database used another 61 MB. All that to serve a few pages that only changed when I published a project.",
-            "Now the server renders the pages once at startup. I draw the landscape and posters in code and export them before deployment. All the interactive examples run in the browser.",
+            "Now the server renders the pages once at startup. Each time of day has a wide painting and a portrait one. The browser picks the right framing for your screen and only loads another sky when you ask for it.",
             "I compared the same hour on consecutive days. With the new app running on its own, average staging memory fell by 96.8%.",
         ],
         stack: "Rust, Axum, Askama, Railway",

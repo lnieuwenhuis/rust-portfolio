@@ -32,12 +32,8 @@
             </div>
             {% endif %}
         </div>
-        {% if let Some(art) = project.cover %}
-        <div class="print grain" data-print="{{ art }}">
-            <img src="/static/art/{{ art }}.webp" width="800" height="920" alt="">
-        </div>
-        {% else if project.slug == "t3-code" %}
-        {% call work::demo(project, true) %}
+        {% if project.slug != "rust-portfolio" %}
+        {% call work::demo(project, "night") %}
         {% else %}
         <div class="landscape" aria-hidden="true">
             <img src="/static/art/polder-dusk.webp" width="1860" height="846" alt="">
@@ -51,9 +47,7 @@
             <p>{{ paragraph }}</p>
             {% endfor %}
         </div>
-        {% if project.cover.is_some() %}
-        {% call work::demo(project, true) %}
-        {% else if project.slug == "rust-portfolio" %}
+        {% if project.slug == "rust-portfolio" %}
         <figure class="sample memory" aria-labelledby="memory-title">
             <figcaption id="memory-title">Average staging memory</figcaption>
             <div class="reading">With the editor <strong>76.69 MB</strong></div>

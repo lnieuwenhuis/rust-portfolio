@@ -24,32 +24,29 @@
     <div class="choose">
         <h2 id="work-title">Selected <em>work</em></h2>
         <div class="views" role="group" aria-label="Project layout" hidden>
-            <button aria-pressed="true" data-layout="gallery">{% call ui::icon("grid") %}Gallery</button>
-            <button aria-pressed="false" data-layout="list">{% call ui::icon("list") %}List</button>
+            <button aria-pressed="true" data-layout="gallery">{% call ui::icon("grid") %}Demos</button>
+            <button aria-pressed="false" data-layout="list">{% call ui::icon("list") %}Index</button>
         </div>
     </div>
-    <div class="posters">
-        {% for project in projects %}
-        {% if let Some(art) = project.cover %}
-        <a class="project" id="{{ project.slug }}" href="/projects/{{ project.slug }}" data-toggle="{{ project.slug }}">
-            <span class="print grain" data-print="{{ art }}">
-                <img src="/static/art/{{ art }}.webp" width="800" height="920" alt="" decoding="async">
-            </span>
-            <span class="label">{{ project.name }}{% call ui::icon("plus") %}</span>
-            <span class="summary">{{ project.summary }}</span>
-        </a>
-        {% call work::feature(project) %}
-        {% endif %}
-        {% endfor %}
-    </div>
     {% for project in projects %}
-    {% if project.slug == "t3-code" %}
-    <a class="project extra" id="{{ project.slug }}" href="/projects/{{ project.slug }}" data-toggle="{{ project.slug }}">
-        <span class="inline">{% call ui::icon(project.slug) %}{{ project.name }}</span>
-        <span class="summary">{{ project.summary }}</span>
-        {% call ui::icon("plus") %}
-    </a>
-    {% call work::feature(project) %}
+    {% if project.slug != "rust-portfolio" %}
+    <article class="feature" id="{{ project.slug }}" aria-labelledby="title-{{ project.slug }}">
+        <div class="copy-block">
+            <span class="identity inline">{% call ui::icon(project.slug) %}{{ project.summary }}</span>
+            <h3 id="title-{{ project.slug }}">
+                <a class="project" href="/projects/{{ project.slug }}">{{ project.name }}{% call ui::icon("arrow") %}</a>
+            </h3>
+            <p>{{ project.introduction }}</p>
+            <p class="stack">{{ project.stack }}</p>
+            <div class="actions">
+                <a class="read inline" href="/projects/{{ project.slug }}" aria-label="Read the story of {{ project.name }}">Read the story {% call ui::icon("arrow") %}</a>
+                {% if let Some((label, url)) = project.links.first() %}
+                <a class="inline" href="{{ url }}">{{ label }} {% call ui::icon("out") %}</a>
+                {% endif %}
+            </div>
+        </div>
+        {% call work::demo(project, "dusk") %}
+    </article>
     {% endif %}
     {% endfor %}
 </section>

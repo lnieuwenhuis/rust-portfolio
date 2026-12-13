@@ -1,30 +1,17 @@
 {% import "ui.html" as ui %}
 
-{% macro feature(project) %}
-<section{% if project.slug != "macro-tracker" %} hidden{% endif %} class="feature" id="case-{{ project.slug }}" aria-labelledby="title-{{ project.slug }}" tabindex="-1">
-    <div class="copy-block">
-        <span class="identity inline">{% call ui::icon(project.slug) %}{{ project.name }}</span>
-        <h3 id="title-{{ project.slug }}">{{ project.headline }}</h3>
-        <p>{{ project.introduction }}</p>
-        <p class="stack">{{ project.stack }}</p>
-        <a class="read inline" href="/projects/{{ project.slug }}">Read the story {% call ui::icon("arrow") %}</a>
-    </div>
-    {% call demo(project, false) %}
-</section>
-{% endmacro %}
-
-{% macro demo(project, detail) %}
+{% macro demo(project, time) %}
 {% if project.slug == "macro-tracker" %}
 <div class="sample pizza" role="group" aria-label="Recipe portion calculator" data-kcal="1440">
     <div class="pie">
-        <img src="/static/art/pizza.webp" width="610" height="610" alt="" loading="lazy">
+        <img src="/static/art/margherita.webp" width="550" height="550" alt="" loading="lazy">
         <button type="button" class="pick" aria-label="Pick another pizza slice" hidden>
             <canvas width="610" height="610" aria-hidden="true"></canvas>
         </button>
     </div>
     <div class="portions">
-        <strong>Margherita pizza</strong>
-        <span>Example · 1,440 kcal</span>
+        <strong>Margherita</strong>
+        <span>1,440 kcal per pizza</span>
         <div class="stepper">
             <button type="button" aria-label="Fewer slices" data-step="-1" hidden>{% call ui::icon("minus") %}</button>
             <span class="slices">6 slices</span>
@@ -35,7 +22,18 @@
 </div>
 {% else if project.slug == "motortheorie-a" %}
 <div class="sample quiz">
+    <picture>
+        <source media="(max-width: 470px), (max-resolution: 1dppx)" srcset="/static/art/country-road-small.webp">
+        <img class="road" loading="lazy" src="/static/art/country-road.webp" width="1104" height="690" alt="">
+    </picture>
     <svg class="sign" role="img" aria-label="A red triangle containing a two-wheeled vehicle with pedals" viewBox="0 0 170 150" fill="none">
+        <defs>
+            <linearGradient id="post">
+                <stop stop-color="#655e52"/><stop offset=".34" stop-color="#f8efdc"/>
+                <stop offset=".68" stop-color="#a8adab"/><stop offset="1" stop-color="#453f3a"/>
+            </linearGradient>
+        </defs>
+        <path fill="url(#post)" d="M80 138h10v350H80z"/>
         <path d="M75 16a11.5 11.5 0 0 1 20 0l65 111a10 10 0 0 1-8 15H18a10 10 0 0 1-8-15Z" stroke="#f6eee1" stroke-width="4" fill="#ca5038"/>
         <path d="M85 28 142 127H28Z" fill="#f6eee1"/>
         <g data-symbol="bike" stroke="#26231d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
@@ -75,25 +73,38 @@
 </div>
 {% else if project.slug == "echoes-of-aether" %}
 <div class="sample valley">
-    <div class="art grain">
-        <img src="/static/art/aether{% if detail %}-night{% endif %}.webp" width="800" height="920" loading="lazy" alt="An illustrated castle in the valley at {% if detail %}night{% else %}dusk{% endif %}">
+    <div class="art">
+        <picture>
+            <source media="(max-width: 470px), (max-resolution: 1dppx)" srcset="/static/art/valley-{{ time }}-small.webp">
+            <img src="/static/art/valley-{{ time }}.webp" width="1104" height="690" loading="lazy" alt="An illustrated castle in the valley at {{ time }}">
+        </picture>
     </div>
     <div class="times" role="group" aria-label="Time of day" hidden>
         <button data-time="dawn" aria-pressed="false">Dawn</button>
-        <button data-time="dusk" aria-pressed="{% if detail %}false{% else %}true{% endif %}">Dusk</button>
-        <button data-time="night" aria-pressed="{{ detail }}">Night</button>
+        <button data-time="dusk" aria-pressed="{{ time == "dusk" }}">Dusk</button>
+        <button data-time="night" aria-pressed="{{ time == "night" }}">Night</button>
     </div>
 </div>
 {% else if project.slug == "t3-code" %}
 <div class="sample tree">
-    <span>Example workspace</span>
-    <details open>
-        <summary>{% call ui::icon("t3-code") %} Portfolio redesign</summary>
-        <ul>
-            <li>Review the layout <span>Codex</span></li>
-            <li>Check mobile views <span>OpenCode</span></li>
-        </ul>
-    </details>
+    <img class="wallpaper" src="/static/art/desk.webp" width="752" height="470" alt="" loading="lazy">
+    <div class="workspace">
+        <div class="windowbar"><span aria-hidden="true"></span>Example workspace</div>
+        <details open>
+            <summary>{% call ui::icon("t3-code") %} Portfolio redesign</summary>
+            <ul>
+                <li>Review the layout <span>Codex</span></li>
+                <li>Check mobile views <span>OpenCode</span></li>
+            </ul>
+        </details>
+        <details>
+            <summary>{% call ui::icon("t3-code") %} Staging release</summary>
+            <ul>
+                <li>Test the routes <span>Codex</span></li>
+                <li>Measure memory <span>OpenCode</span></li>
+            </ul>
+        </details>
+    </div>
 </div>
 {% endif %}
 {% endmacro %}

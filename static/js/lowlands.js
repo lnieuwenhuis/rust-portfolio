@@ -63,115 +63,50 @@ function setupCopy(button) {
 }
 
 function setupGallery(section) {
-    const grid = section.querySelector(".posters");
     const views = section.querySelector(".views");
-    const toggles = [...section.querySelectorAll("[data-toggle]")];
-    let active;
-    views.hidden = false;
-
     function setLayout(layout) {
-        grid.classList.toggle("list", layout === "list");
-        for (const view of views.children) {
-            view.setAttribute("aria-pressed", String(view.dataset.layout === layout));
+        section.classList.toggle("list", layout === "list");
+        for (const button of views.children) {
+            button.setAttribute("aria-pressed", String(button.dataset.layout === layout));
         }
     }
-    if (history.state?.layout === "list") setLayout("list");
-    for (const button of views.querySelectorAll("button")) {
+    views.hidden = false;
+    setLayout(history.state?.layout || "gallery");
+    for (const button of views.children) {
         button.addEventListener("click", () => {
-            const layout = button.dataset.layout;
             if (button.getAttribute("aria-pressed") === "true") return;
+            const layout = button.dataset.layout;
             const update = () => {
                 setLayout(layout);
                 history.replaceState({ ...history.state, layout }, "");
             };
-            if (!motion.matches || !document.startViewTransition) {
-                update();
-                return;
-            }
-            grid.classList.add("switching");
-            const change = document.startViewTransition(update);
-            change.finished.then(() => grid.classList.remove("switching"));
+            if (motion.matches && document.startViewTransition) document.startViewTransition(update);
+            else update();
         });
     }
-
-    function choose(toggle, userInitiated = true) {
-        const close = active === toggle;
-        if (active) {
-            active.setAttribute("aria-expanded", "false");
-            document.getElementById(active.getAttribute("aria-controls")).hidden = true;
-        }
-        active = close ? null : toggle;
-        if (userInitiated) {
-            const fragment = active ? "#" + active.id : "#projects";
-            history.replaceState({ ...history.state, collapsed: !active }, "", fragment);
-        }
-        if (!active) {
-            if (userInitiated) {
-                toggle.focus({ preventScroll: true });
-                toggle.scrollIntoView({ block: "nearest" });
-            }
-            return;
-        }
-        const panel = document.getElementById(active.getAttribute("aria-controls"));
-        active.setAttribute("aria-expanded", "true");
-        panel.hidden = false;
-        if (userInitiated) {
-            panel.focus({ preventScroll: true });
-            panel.scrollIntoView({ block: "nearest" });
-        }
-    }
-
-    for (const toggle of toggles) {
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.setAttribute("aria-controls", "case-" + toggle.dataset.toggle);
-        toggle.addEventListener("click", (event) => {
-            if (!plainClick(event)) return;
-            event.preventDefault();
-            choose(toggle);
-        });
-    }
-    section.addEventListener("keydown", (event) => {
-        if (event.key !== "Escape" || !active) return;
-        const panel = document.getElementById(active.getAttribute("aria-controls"));
-        if (panel.contains(event.target) || active.contains(event.target)) choose(active);
-    });
-    const linked = () => toggles.find((toggle) => "#" + toggle.id === location.hash);
-    const initial = section.querySelector(".feature:not([hidden])");
-    const first =
-        linked() || toggles.find((t) => t.getAttribute("aria-controls") === initial?.id) || toggles[0];
-    if (initial) initial.hidden = true;
-    if (first && !history.state?.collapsed) choose(first, false);
-    window.addEventListener("hashchange", () => {
-        const target = linked();
-        if (history.state?.collapsed && active) choose(active, false);
-        if (target && active !== target) choose(target, false);
-    });
 }
 
 // Decode the next illustration before fading it in. Keep only the latest request.
-function illustration(frame, selector) {
-    let current = frame.querySelector(selector);
+function illustration(frame) {
+    let current = frame.querySelector("picture");
     const area = frame.closest(".hero, .valley");
     const warning = document.createElement("span");
     warning.setAttribute("role", "status");
     warning.className = "art-error";
     let timer;
     let latest = 0;
-    return async (url, alt, portrait) => {
+    return async (url, alternative, alt) => {
         const id = ++latest;
         const next = current.cloneNode(false);
-        const image = portrait ? document.createElement("img") : next;
-        if (portrait) {
-            const source = current.querySelector("source").cloneNode(false);
-            source.srcset = portrait;
-            image.className = "setting";
-            next.append(source, image);
-            next.hidden = true;
-            current.after(next);
-        }
-        image.loading = "eager";
-        image.src = url;
+        const image = document.createElement("img");
+        const source = current.querySelector("source").cloneNode(false);
+        source.srcset = url + alternative + ".webp";
+        image.className = current.querySelector("img").className;
+        next.append(source, image);
+        next.hidden = true;
+        current.after(next);
         image.alt = alt;
+        image.src = url + ".webp";
         try {
             await image.decode();
         } catch {
@@ -190,10 +125,9 @@ function illustration(frame, selector) {
         }
         warning.remove();
         next.classList.add("incoming");
-        if (portrait) next.hidden = false;
-        else current.after(next);
+        next.hidden = false;
         const previous = current;
-        if (!portrait) previous.alt = "";
+        previous.setAttribute("aria-hidden", "true");
         current = next;
         const animations = next.getAnimations();
         Promise.allSettled(animations.map((a) => a.finished)).then(() => previous.remove());
@@ -203,13 +137,13 @@ function illustration(frame, selector) {
 
 function setupSky(controls) {
     const frame = document.querySelector(".landscape");
-    const paint = illustration(frame, "picture");
+    const paint = illustration(frame);
     const buttons = [...controls.querySelectorAll("button")];
     controls.hidden = false;
     async function setSky(button) {
         const time = button.dataset.sky;
         const src = "/static/art/polder-" + time;
-        const ready = await paint(src + ".webp", "", src + "-portrait.webp");
+        const ready = await paint(src, "-portrait", "");
         if (!ready) return;
         document.documentElement.dataset.sky = time;
         document.querySelector('meta[name="theme-color"]').content = {
@@ -227,15 +161,16 @@ function setupSky(controls) {
 }
 
 function setupValley(valley) {
-    const paint = illustration(valley, ".art img");
+    const paint = illustration(valley.querySelector(".art"));
     const choices = valley.querySelector(".times");
     choices.hidden = false;
     for (const button of choices.children) {
         button.addEventListener("click", async () => {
             const time = button.dataset.time;
-            const suffix = time === "dusk" ? "" : "-" + time;
+
             const ready = await paint(
-                "/static/art/aether" + suffix + ".webp",
+                "/static/art/valley-" + time,
+                "-small",
                 "An illustrated castle in the valley at " + time,
             );
             if (!ready) return;
@@ -261,8 +196,8 @@ function setupPizza(sample) {
 
     function draw(distance) {
         const step = (Math.PI * 2) / count;
-        ctx.setTransform(2, 0, 0, 2, 290, 308);
-        ctx.clearRect(-145, -154, 305, 305);
+        ctx.setTransform(2, 0, 0, 2, 305, 305);
+        ctx.clearRect(-153, -153, 306, 306);
         for (let i = 1; i <= count; i++) {
             const middle = selectedAngle + i * step;
             const active = i === count;
@@ -274,11 +209,11 @@ function setupPizza(sample) {
             ctx.arc(0, 0, 148, middle - step / 2 + 0.011, middle + step / 2 - 0.011);
             ctx.closePath();
             ctx.clip();
-            ctx.drawImage(pie, -145, -154, 305, 305);
+            ctx.drawImage(pie, -132, -132, 264, 264);
             if (!active) {
                 ctx.globalCompositeOperation = "source-atop";
-                ctx.fillStyle = "#24171158";
-                ctx.fillRect(-145, -154, 305, 305);
+                ctx.fillStyle = "#24171139";
+                ctx.fillRect(-132, -132, 264, 264);
             }
             ctx.restore();
         }
@@ -315,8 +250,8 @@ function setupPizza(sample) {
                 selectedAngle += step;
             } else {
                 const rect = canvas.getBoundingClientRect();
-                const x = ((event.clientX - rect.left) * 305) / rect.width - 145;
-                const y = ((event.clientY - rect.top) * 305) / rect.height - 154;
+                const x = ((event.clientX - rect.left) * 305) / rect.width - 152.5;
+                const y = ((event.clientY - rect.top) * 305) / rect.height - 152.5;
                 if (Math.hypot(x, y) > 143) return;
                 selectedAngle += Math.round((Math.atan2(y, x) - selectedAngle) / step) * step;
             }

@@ -71,7 +71,6 @@ function setupGallery(section) {
         }
     }
     views.hidden = false;
-    setLayout(history.state?.layout || "gallery");
     for (const button of views.children) {
         button.addEventListener("click", () => {
             if (button.getAttribute("aria-pressed") === "true") return;
@@ -84,6 +83,7 @@ function setupGallery(section) {
             else update();
         });
     }
+    return setLayout;
 }
 
 // Decode the next illustration before fading it in. Keep only the latest request.
@@ -140,11 +140,24 @@ function setupSky(controls) {
     const paint = illustration(frame);
     const buttons = [...controls.querySelectorAll("button")];
     controls.hidden = false;
+    const dusk = controls.querySelector('[data-sky="dusk"]');
+    let active = dusk;
+    let pending;
     async function setSky(button) {
+        if (button === active && !pending) return;
         const time = button.dataset.sky;
         const src = "/static/art/polder-" + time;
-        const ready = await paint(src, "-portrait", "");
-        if (!ready) return;
+        const request = paint(src, "-portrait", "");
+        pending = request;
+        const ready = await request;
+        if (request !== pending) return;
+        pending = null;
+        if (!ready) {
+            frame.querySelector("picture").hidden = false;
+            history.replaceState({ ...history.state, sky: active.dataset.sky }, "");
+            return;
+        }
+        active = button;
         document.documentElement.dataset.sky = time;
         document.querySelector('meta[name="theme-color"]').content = {
             dawn: "#a7ceee",
@@ -156,8 +169,32 @@ function setupSky(controls) {
     }
     for (const button of buttons) {
         button.addEventListener("click", () => setSky(button));
-        if (button.dataset.sky === history.state?.sky && history.state.sky !== "dusk") setSky(button);
     }
+    const option = (time) => buttons.find((button) => button.dataset.sky === time) || dusk;
+    if (option(history.state?.sky) !== dusk) frame.querySelector("picture").hidden = true;
+    else frame.querySelector("img").loading = "eager";
+    return (time) => setSky(option(time));
+}
+
+function setupHome(section) {
+    const setLayout = setupGallery(section);
+    const setSky = setupSky(document.querySelector(".sky"));
+    function restore() {
+        if (!history.state) {
+            // New anchor entries inherit the visible preferences.
+            history.replaceState(
+                {
+                    sky: document.documentElement.dataset.sky || "dusk",
+                    layout: section.classList.contains("list") ? "list" : "gallery",
+                },
+                "",
+            );
+        }
+        setLayout(history.state.layout === "list" ? "list" : "gallery");
+        setSky(history.state.sky);
+    }
+    restore();
+    window.addEventListener("popstate", restore);
 }
 
 function setupValley(valley) {
@@ -334,8 +371,7 @@ function setupQuestion(sample) {
 
 setupDialogs();
 document.querySelectorAll("[data-copy]").forEach(setupCopy);
-document.querySelectorAll(".work").forEach(setupGallery);
-document.querySelectorAll(".sky").forEach(setupSky);
+document.querySelectorAll(".work").forEach(setupHome);
 document.querySelectorAll(".valley").forEach(setupValley);
 document.querySelectorAll(".pizza").forEach(setupPizza);
 document.querySelectorAll(".quiz").forEach(setupQuestion);

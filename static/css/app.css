@@ -304,6 +304,7 @@ nav a::before,
     mask-image: linear-gradient(transparent, black 16%);
 }
 .setting {
+    aspect-ratio: 1860 / 846;
     position: absolute;
     bottom: 0;
     left: 50%;
@@ -351,6 +352,7 @@ nav a::before,
     }
     .setting {
         min-width: 100%;
+        aspect-ratio: 992 / 1586;
         width: max(100%, 57svh);
         max-width: 118%;
         mask-image: linear-gradient(transparent, black 26%);
@@ -1505,6 +1507,9 @@ dialog .address {
     }
 }
 @container (width < 19rem) {
+    :root[data-sky="dawn"] .masthead {
+        background-color: #a7ceee;
+    }
     .masthead {
         position: relative;
         inset: auto;

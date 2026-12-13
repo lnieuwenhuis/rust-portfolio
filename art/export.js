@@ -1,110 +1,100 @@
-// Run locally in a browser. Only the exported artwork goes to visitors.
-function resize(source, width, height = Math.round((source.height * width) / source.width)) {
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(source, 0, 0, width, height);
-  return canvas;
-}
+// The link cards are exported offline, outside the app and the Railway build.
+const cards = [
+  ["portfolio", "Lars", "Nieuwenhuis", "polder-dusk"],
+  ["macro-tracker", "Macro", "Tracker", "margherita"],
+  ["motortheorie-a", "MotorTheorie", "A", "country-road"],
+  ["echoes-of-aether", "Echoes of", "Aether", "valley-dusk"],
+  ["t3-code", "T3", "Code", "polder-night"],
+  ["rust-portfolio", "Rust", "Portfolio", "polder-dusk"],
+];
 
-function socialCard(background, title, print) {
+function paintCard([slug, first, last], image) {
   const canvas = document.createElement("canvas");
   canvas.width = 1200;
   canvas.height = 630;
   const ctx = canvas.getContext("2d");
-  if (print) {
-    ctx.fillStyle = "#151514";
-    ctx.fillRect(0, 0, 1200, 630);
-    const artwork = document.createElement("canvas");
-    poster(artwork, print);
-    ctx.drawImage(artwork, 652, 0, 548, 630);
-    ctx.save();
-    ctx.globalCompositeOperation = "overlay";
-    ctx.globalAlpha = 0.34;
-    ctx.fillStyle = ctx.createPattern(paperGrain(), "repeat");
-    ctx.fillRect(652, 0, 548, 630);
-    ctx.restore();
-  } else {
-    ctx.drawImage(background, 0, -10, 1200, 650);
-  }
+  const home = slug === "portfolio";
+  const pizza = slug === "macro-tracker";
+  const landscape = image.width / image.height > 2;
+  const top = landscape ? 630 - (image.height * 1200) / image.width : 0;
+  ctx.fillStyle = pizza ? "#773622" : "#161114";
+  ctx.fillRect(0, 0, 1200, 630);
+  if (pizza) ctx.drawImage(image, 300, 322, 600, 600);
+  else ctx.drawImage(image, 0, top, 1200, landscape ? 630 - top : 750);
+  const shade = ctx.createLinearGradient(0, 0, 0, landscape ? 310 : 540);
+  shade.addColorStop(0, "#161114");
+  shade.addColorStop(0.32, "#161114f5");
+  shade.addColorStop(0.58, landscape ? "#16111480" : "#171214c4");
+  shade.addColorStop(1, "#16111400");
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, 1200, 630);
+  ctx.fillStyle = "#e5a984";
   ctx.save();
-  ctx.fillStyle = "#c7896b";
-  ctx.translate(74, 64);
-  ctx.scale(1.65, 1.65);
+  ctx.translate(50, 37);
   ctx.fill(new Path2D("M7 1H14L7 24H16L14 30H0ZM23 1H29L34 17L38 1H44L37 30H31L26 14L22 30H16Z"));
   ctx.restore();
-  ctx.fillStyle = "#eceae4";
-  const lines = title.split("|");
-  ctx.font = "96px Georgia, serif";
-  ctx.letterSpacing = "-4px";
-  const firstLine = lines.length === 1 ? 320 : 280;
-  lines.forEach((text, i) => ctx.fillText(text, 70, firstLine + i * 94, print ? 524 : 605));
-  ctx.font = "34px system-ui, sans-serif";
-  ctx.letterSpacing = "-1px";
-  ctx.fillStyle = "#dfa586";
-  ctx.fillText(
-    title === "Lars|Nieuwenhuis" ? "Full-stack developer" : "Lars Nieuwenhuis",
-    74,
-    lines.length === 1 ? 395 : 449,
-  );
-  return canvas;
-}
+  ctx.fillStyle = "#fff4e7";
+  ctx.font = "500 24px DM";
+  ctx.letterSpacing = "-0.5px";
+  ctx.fillText("safasfly.dev", 109, 60);
 
-function save(canvas, name, quality = 0.86) {
-  const format = name.endsWith(".jpg") ? "image/jpeg" : "image/webp";
-  const url = canvas.toDataURL(format, quality);
-  if (!url.startsWith("data:" + format + ";")) throw Error("Use a browser with WebP encoding support");
+  const firstStyle = "470 114px DM";
+  ctx.font = firstStyle;
+  ctx.letterSpacing = "-7px";
+  const leftWidth = ctx.measureText(first).width;
+  ctx.font = "italic 128px Instrument";
+  ctx.letterSpacing = "-2px";
+  const left = (1200 - leftWidth - ctx.measureText(last).width - 21) / 2;
+  ctx.fillStyle = "#ffceac";
+  ctx.fillText(last, left + leftWidth + 21, 202);
+  ctx.font = firstStyle;
+  ctx.letterSpacing = "-7px";
+  ctx.fillStyle = "#fff7ec";
+  ctx.fillText(first, left, 202);
+  ctx.font = "400 30px DM";
+  ctx.letterSpacing = "-0.5px";
+  ctx.textAlign = "center";
+  ctx.fillText(home ? "Full-stack developer in the Netherlands" : "Lars Nieuwenhuis", 600, 265);
+
   const link = document.createElement("a");
-  link.download = name;
-  link.href = url;
-  const preview = document.createElement("img");
+  link.download = "cover-" + slug + ".jpg";
+  link.href = canvas.toDataURL("image/jpeg", 0.89);
+  const preview = new Image();
+  preview.src = link.href;
   preview.alt = "";
-  preview.src = url;
-  link.append(preview, name);
-  document.querySelector("main").append(link);
+  link.append(preview, link.download);
+  return link;
 }
 
-// Grain costs more bytes than the drawing if baked into every image.
-function paperGrain() {
-  const tile = document.createElement("canvas");
-  tile.width = tile.height = 156;
-  const ctx = tile.getContext("2d");
-  const noise = ctx.createImageData(tile.width, tile.height);
-  let seed = 217;
-  for (let i = 0; i < noise.data.length; i += 4) {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    noise.data[i] = noise.data[i + 1] = noise.data[i + 2] = seed >>> 24;
-    noise.data[i + 3] = 255;
+const input = document.querySelector("input");
+const statusLine = document.querySelector("[role=status]");
+input.addEventListener("change", async () => {
+  const main = document.querySelector("main");
+  main.replaceChildren();
+  const files = new Map(Array.from(input.files, (file) => [file.name, file]));
+  function source(name) {
+    if (!files.has(name)) throw new Error("Missing " + name + ". Select the static directory.");
+    return files.get(name);
   }
-  ctx.putImageData(noise, 0, 0);
-  return tile;
-}
-save(paperGrain(), "grain.webp", 0.78);
-const surface = document.createElement("canvas");
-for (const time of ["dusk", "dawn", "night"]) {
-  polder(surface, time);
-  save(surface, "lowlands-" + time + ".webp", 0.87);
-  save(resize(surface, 960), "lowlands-" + time + "-small.webp", 0.85);
-  poster(surface, "aether", time);
-  save(surface, time === "dusk" ? "aether.webp" : "aether-" + time + ".webp");
-}
-for (const name of ["motor", "macro"]) {
-  poster(surface, name);
-  save(surface, name + ".webp");
-}
-pizza(surface);
-save(surface, "pizza.webp", 0.83);
-polder(surface, "dusk", true);
-for (const [slug, title, print] of [
-  ["portfolio", "Lars|Nieuwenhuis"],
-  ["macro-tracker", "Macro|Tracker", "macro"],
-  ["motortheorie-a", "Motor|Theorie A", "motor"],
-  ["echoes-of-aether", "Echoes of|Aether", "aether"],
-  ["rust-portfolio", "Rust|Portfolio"],
-]) {
-  save(socialCard(surface, title, print), "share-" + slug + ".jpg", 0.82);
-}
-polder(surface, "night", true);
-save(socialCard(surface, "T3 Code"), "share-t3-code.jpg", 0.82);
+  input.disabled = true;
+  statusLine.textContent = "Drawing…";
+  try {
+    for (const [family, file, options] of [
+      ["DM", "dm-sans-latin-wght-normal.woff2", { weight: "100 900" }],
+      ["Instrument", "instrument-serif-latin-400-italic.woff2", { style: "italic" }],
+    ]) {
+      const font = new FontFace(family, await source(file).arrayBuffer(), options);
+      document.fonts.add(await font.load());
+    }
+    for (const card of cards) {
+      const image = await createImageBitmap(source(card[3] + ".webp"));
+      main.append(paintCard(card, image));
+      image.close();
+    }
+    statusLine.textContent = "Click each preview to save it in static/art.";
+  } catch (error) {
+    statusLine.textContent = error.message;
+  } finally {
+    input.disabled = false;
+  }
+});

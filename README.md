@@ -12,7 +12,11 @@ Edit the ordered project entries in `src/projects.rs`. Each slug supplies its ow
 
 ## Artwork
 
-Open `art/index.html` locally in a browser with WebP export support. The seeded drawings in `art/` generate the landscapes, prints, pizza, shared grain texture and social previews. Download the affected files into `static/art/` under their original names. The main mill’s sails are a separate SVG so they can turn without redrawing the landscape. Social previews bake the sails and grain into each JPEG. Their typography uses the local Georgia face.
+The WebP illustrations in `static/art/` include separate wide and portrait paintings for each sky. Keep framing consistent within each set so switching the lighting preserves the horizon. The road and valley use two export sizes. The portion calculator clips a transparent square pizza illustration into slices in the browser. The fantasy valley is concept artwork.
+
+Open `art/index.html` locally in a browser that supports folder selection. Select this checkout’s `static` directory. Save each affected preview to `static/art/` under the suggested name. The generator reads the local paintings and fonts and produces 1200 × 630 JPEGs. It makes no network requests.
+
+DM Sans and Instrument Serif are self-hosted Latin WOFF2 assets from Fontsource 5.3.1. The original SIL Open Font Licenses are in `static/fonts/`.
 
 The site serves the exported files directly. The drawing tools are never served, and a normal build needs no Node installation, browser or image processing service.
 
